@@ -6,7 +6,7 @@
 <title>Bio-Planet · Kiosque</title>
 <!--
   Kiosk shell: shows the app (index.php) in a frame that can be rotated and scaled
-  as one block, so the app's own layout, scrolling and popups are unchanged.
+  as one block (always horizontal), so the app's own layout, scrolling and popups are unchanged.
   Settings: storage/display.json via display_settings.php (survives reboots and
   restores), with a copy in localStorage for an instant first paint.
 -->
@@ -23,15 +23,18 @@
   var KEY = "bp-display-v2";
   // This screen looks right at 80 %: that is shown to staff as "100 %".
   var BASE_SCALE = 0.8;
-  var ROTATIONS = [0, 90, 180, 270];
+  // The kiosk is always used horizontally: only the two landscape orientations
+  // of this screen are offered (0/180 on a landscape panel, 90/270 on a portrait one).
+  function landscape() { return window.innerWidth >= window.innerHeight ? [0, 180] : [90, 270]; }
   var MIN_SCALE = 0.7, MAX_SCALE = 1.5;
   var frame = document.getElementById("app");
   var state = { rotation: 0, scale: 1 };
 
   function clean(s) {
     var r = Number(s && s.rotation), k = Number(s && s.size);
+    var allowed = landscape();
     return {
-      rotation: ROTATIONS.indexOf(r) >= 0 ? r : 0,
+      rotation: allowed.indexOf(r) >= 0 ? r : allowed[0],
       scale: isFinite(k) ? Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round(k * 10) / 10)) : 1
     };
   }
@@ -69,7 +72,7 @@
   // to staff (1 = "100 %"); the real zoom is scale × BASE_SCALE.
   window.bpDisplay = {
     get: function () { return { rotation: state.rotation, scale: state.scale }; },
-    rotate: function () { return set({ rotation: (state.rotation + 90) % 360, size: state.scale }); },
+    rotate: function () { return set({ rotation: (state.rotation + 180) % 360, size: state.scale }); },
     setScale: function (scale) { return set({ rotation: state.rotation, size: scale }); },
     reset: function () { return set({ rotation: state.rotation, size: 1 }); },
     MIN_SCALE: MIN_SCALE, MAX_SCALE: MAX_SCALE
@@ -86,7 +89,7 @@
       apply();
     })
     .catch(function () {});
-  window.addEventListener("resize", apply);
+  window.addEventListener("resize", function () { state = clean({ rotation: state.rotation, size: state.scale }); apply(); });
 
   // Keep the screen on: ask the system not to blank it while the kiosk is shown
   var wakeLock = null;

@@ -51,7 +51,8 @@ systemd-analyze                                # boot time
   typically 15–20 s on Lite. `KIOSK_START_AT=6` is counted from kernel start.
 - Works fully offline: jQuery (`vendor/`) and the fonts (`fonts/`) are stored with the app.
 - The kiosk opens `kiosk.html`, which shows the app with two buttons in the header:
-  **rotate** (90° per tap) and **display size** (70–150 %). The choice is saved in
+  **turn around** (flips between the two horizontal positions; the kiosk is always horizontal)
+  and **display size** ("100 %" = 80 % zoom, range 70–150 %). The choice is saved in
   `storage/display.json`, so it survives reboots, browser resets and restores.
 - The search bar opens the on-screen keyboard when tapped (the kiosk has no system keyboard).
 - Exit the kiosk for maintenance: SSH in and run `sudo systemctl stop bioplanet-kiosk`.
