@@ -1,0 +1,8 @@
+[Unit]
+Description=Bio-Planet backup: push snapshots taken while offline
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bioplanet-backup --push-pending
+Nice=10
+IOSchedulingClass=idle

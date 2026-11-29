@@ -391,73 +391,7 @@ $(document).ready(function () {
       displayProducts();
     });
 
-    // Open virtual keyboard on touch devices when available.
-    $("#openKeyboardBtn").on("click", function () {
-      const input = document.getElementById("searchInput");
-      if (!input) return;
-
-      const isTouchDevice =
-        (navigator.maxTouchPoints || 0) > 0 ||
-        window.matchMedia("(pointer: coarse)").matches;
-
-      const initialViewportHeight = window.visualViewport
-        ? window.visualViewport.height
-        : window.innerHeight;
-
-      input.focus({ preventScroll: true });
-      input.click();
-
-      if (document.activeElement !== input) {
-        showKeyboardStatus(
-          translations[currentLang].keyboardFocusFailed,
-          "error",
-        );
-        return;
-      }
-
-      if (!isTouchDevice) {
-        showKeyboardStatus(
-          translations[currentLang].keyboardNoTouch,
-          "warning",
-        );
-        return;
-      }
-
-      if (
-        navigator.virtualKeyboard &&
-        typeof navigator.virtualKeyboard.show === "function"
-      ) {
-        try {
-          navigator.virtualKeyboard.show();
-          showKeyboardStatus(
-            translations[currentLang].keyboardRequested,
-            "info",
-          );
-
-          setTimeout(() => {
-            if (!window.visualViewport) {
-              return;
-            }
-
-            const heightChange =
-              initialViewportHeight - window.visualViewport.height;
-            if (heightChange < 80 && document.activeElement === input) {
-              showKeyboardStatus(
-                translations[currentLang].keyboardLikelySetting,
-                "warning",
-              );
-            }
-          }, 700);
-        } catch (error) {
-          showKeyboardStatus(
-            translations[currentLang].keyboardBlocked,
-            "error",
-          );
-        }
-      } else {
-        showKeyboardStatus(translations[currentLang].keyboardNoApi, "warning");
-      }
-    });
+    // The search keyboard (on-screen, touch) is wired up with the tracker keyboard below.
 
     // Category filter
     $(".category-btn").on("click", function () {
@@ -728,6 +662,23 @@ $(document).ready(function () {
       typing: "Typing:",
       keyboardGenericTitle: "On-screen keyboard",
       keyboardTitle: (name) => `Enter ${name}`,
+      searchField: "a product name or ID",
+      power: "Power",
+      powerMains: "Running on mains power",
+      powerBattery: (p) => `Battery ${p} %`,
+      powerCharging: "charging",
+      powerFull: "fully charged",
+      powerOnBattery: "running on battery",
+      powerLow: (p) => `Battery low (${p} %): plug in the charger`,
+      powerUnder: "Power supply too weak: use the official Raspberry Pi power supply (5.1 V, 3 A)",
+      powerUnderPast: "The power supply was too weak since start-up",
+      rotateScreen: "Turn the screen upside down",
+      rotatedTo: () => "Screen turned around",
+      displaySize: "Display size",
+      displaySmaller: "Smaller",
+      displayBigger: "Bigger",
+      displayReset: "Normal size (100 %)",
+      close: "Close",
       openTextKeyboard: "Open custom keyboard for product name",
       openNumberKeyboard: "Open numeric keypad for product ID",
       keyboardCancel: "Close without saving",
@@ -813,6 +764,23 @@ $(document).ready(function () {
       typing: "Saisie:",
       keyboardGenericTitle: "Clavier virtuel",
       keyboardTitle: (name) => `Saisir ${name}`,
+      searchField: "un nom ou un ID de produit",
+      power: "Alimentation",
+      powerMains: "Branché sur secteur",
+      powerBattery: (p) => `Batterie ${p} %`,
+      powerCharging: "en charge",
+      powerFull: "chargée",
+      powerOnBattery: "sur batterie",
+      powerLow: (p) => `Batterie faible (${p} %) : branchez le chargeur`,
+      powerUnder: "Alimentation trop faible : utilisez l'alimentation officielle Raspberry Pi (5,1 V, 3 A)",
+      powerUnderPast: "L'alimentation a été trop faible depuis le démarrage",
+      rotateScreen: "Retourner l'écran",
+      rotatedTo: () => "Écran retourné",
+      displaySize: "Taille de l'affichage",
+      displaySmaller: "Plus petit",
+      displayBigger: "Plus grand",
+      displayReset: "Taille normale (100 %)",
+      close: "Fermer",
       openTextKeyboard: "Ouvrir le clavier virtuel pour le nom du produit",
       openNumberKeyboard: "Ouvrir le pavé numérique pour l'ID produit",
       keyboardCancel: "Fermer sans enregistrer",
@@ -899,6 +867,23 @@ $(document).ready(function () {
       typing: "Typen:",
       keyboardGenericTitle: "Schermtoetsenbord",
       keyboardTitle: (name) => `${name} invoeren`,
+      searchField: "een productnaam of ID",
+      power: "Voeding",
+      powerMains: "Op netstroom",
+      powerBattery: (p) => `Batterij ${p} %`,
+      powerCharging: "wordt opgeladen",
+      powerFull: "volledig opgeladen",
+      powerOnBattery: "op batterij",
+      powerLow: (p) => `Batterij bijna leeg (${p} %): sluit de lader aan`,
+      powerUnder: "Voeding te zwak: gebruik de officiële Raspberry Pi-voeding (5,1 V, 3 A)",
+      powerUnderPast: "De voeding was te zwak sinds het opstarten",
+      rotateScreen: "Scherm omdraaien",
+      rotatedTo: () => "Scherm omgedraaid",
+      displaySize: "Weergavegrootte",
+      displaySmaller: "Kleiner",
+      displayBigger: "Groter",
+      displayReset: "Normale grootte (100 %)",
+      close: "Sluiten",
       openTextKeyboard: "Aangepast toetsenbord voor productnaam openen",
       openNumberKeyboard: "Numeriek toetsenblok voor product-ID openen",
       keyboardCancel: "Sluiten zonder opslaan",
@@ -1939,7 +1924,7 @@ $(document).ready(function () {
     keyboardTitle.dataset.fieldId = input.id;
     input.inputMode = "none";
     const fieldKey =
-      input.id === "expiryProductName" ? "productName" : input.id === "expiryRowEntry" ? "rowNumber" : "productId";
+      input.id === "searchInput" ? "searchField" : input.id === "expiryProductName" ? "productName" : input.id === "expiryRowEntry" ? "rowNumber" : "productId";
     keyboardTitle.textContent = translate("keyboardTitle", translate(fieldKey));
     isShifted = false;
     updateKeyboardPreview();
@@ -2026,6 +2011,179 @@ $(document).ready(function () {
       if (input) openKeyboard(input, trigger);
     });
   });
+
+  // Search bar: the kiosk has no system keyboard, so tapping the search field
+  // (or its keyboard button) opens the on-screen keyboard. Results filter as you type.
+  const searchField = document.getElementById("searchInput");
+  const searchKeyboardButton = document.getElementById("openKeyboardBtn");
+  if (searchField) {
+    searchField.addEventListener("click", () => {
+      if (keyboardOverlay.hidden) openKeyboard(searchField, searchField);
+    });
+    searchKeyboardButton?.addEventListener("click", () => openKeyboard(searchField, searchField));
+  }
+
+  // Kiosk display controls (rotate + scale). Only shown when the app runs inside
+  // kiosk.html, which owns the rotation and scale (window.parent.bpDisplay).
+  (function setupDisplayControls() {
+    let display = null;
+    try {
+      display = window.parent !== window ? window.parent.bpDisplay : null;
+    } catch (error) {
+      display = null;
+    }
+    const controls = document.getElementById("displayControls");
+    if (!display || !controls) return;
+    controls.hidden = false;
+
+    // Touchscreen: hide the mouse pointer; show it again only if a real mouse moves
+    const root = document.documentElement;
+    root.classList.add("kiosk-no-pointer");
+    let lastMouse = null;
+    document.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse") return;
+      // Ignore the browser's own "mouse moved" events after scrolling: needs real movement
+      const moved = lastMouse && Math.hypot(event.screenX - lastMouse.x, event.screenY - lastMouse.y) > 4;
+      lastMouse = { x: event.screenX, y: event.screenY };
+      if (moved) root.classList.remove("kiosk-no-pointer");
+    }, { passive: true });
+    document.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "touch") root.classList.add("kiosk-no-pointer");
+    }, { passive: true });
+
+    const rotateButton = document.getElementById("rotateScreenBtn");
+    const scaleButton = document.getElementById("scaleScreenBtn");
+    const overlay = document.getElementById("scaleOverlay");
+    const value = document.getElementById("scaleValue");
+    const down = document.getElementById("scaleDown");
+    const up = document.getElementById("scaleUp");
+    const STEP = 0.1;
+
+    function label() {
+      rotateButton.setAttribute("aria-label", translate("rotateScreen"));
+      rotateButton.title = translate("rotateScreen");
+      scaleButton.setAttribute("aria-label", translate("displaySize"));
+      scaleButton.title = translate("displaySize");
+      document.getElementById("scaleTitle").textContent = translate("displaySize");
+      document.getElementById("scaleClose").setAttribute("aria-label", translate("close"));
+      down.setAttribute("aria-label", translate("displaySmaller"));
+      up.setAttribute("aria-label", translate("displayBigger"));
+      document.getElementById("scaleReset").textContent = translate("displayReset");
+    }
+
+    function show() {
+      const scale = display.get().scale;
+      value.textContent = `${Math.round(scale * 100)} %`;
+      down.disabled = scale <= display.MIN_SCALE + 0.001;
+      up.disabled = scale >= display.MAX_SCALE - 0.001;
+    }
+
+    function closeScale() {
+      overlay.hidden = true;
+      scaleButton.focus({ preventScroll: true });
+    }
+
+    rotateButton.addEventListener("click", () => {
+      const next = display.rotate();
+      window.bpToast?.(translate("rotatedTo", next.rotation));
+    });
+    scaleButton.addEventListener("click", () => {
+      closeTouchOverlays();
+      show();
+      overlay.hidden = false;
+      down.focus({ preventScroll: true });
+    });
+    down.addEventListener("click", () => { display.setScale(display.get().scale - STEP); show(); });
+    up.addEventListener("click", () => { display.setScale(display.get().scale + STEP); show(); });
+    document.getElementById("scaleReset").addEventListener("click", () => { display.reset(); show(); });
+    document.getElementById("scaleClose").addEventListener("click", closeScale);
+    overlay.addEventListener("click", (event) => { if (event.target === overlay) closeScale(); });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !overlay.hidden) closeScale(); });
+    document.querySelectorAll(".lang-btn").forEach((button) => button.addEventListener("click", () => setTimeout(() => { label(); renderPower(); }, 0)));
+    label();
+
+    // Power indicator: plug on mains; battery level once a battery is fitted;
+    // warning when the power supply is too weak. Refreshed every 30 s.
+    const powerButton = document.getElementById("powerStatus");
+    const SVG = (body, size = 22) =>
+      `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+    const ICON_PLUG = SVG('<path d="M12 22v-5"></path><path d="M9 8V2"></path><path d="M15 8V2"></path><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"></path>');
+    const ICON_WARN = SVG('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path>');
+    const ICON_BOLT = SVG('<path d="M13 2 4 14h7l-1 8 9-12h-7z"></path>', 16);
+    const iconBattery = (percent) =>
+      SVG(`<rect x="2" y="7" width="17" height="10" rx="2"></rect><path d="M22 11v2"></path><rect x="4.5" y="9.5" width="${(12 * percent / 100).toFixed(1)}" height="5" rx="0.5" fill="currentColor" stroke="none"></rect>`, 26);
+    let power = null;
+    let warnedBelow = 101;
+    let warnedUnderVoltage = false;
+
+    function describePower(state) {
+      if (!state) return translate("power");
+      const parts = [];
+      if (state.underVoltage) parts.push(translate("powerUnder"));
+      if (state.battery) {
+        const b = state.battery;
+        const detail = b.charging ? translate("powerCharging") : b.full ? translate("powerFull")
+          : state.external === false ? translate("powerOnBattery") : "";
+        parts.push(detail ? `${translate("powerBattery", b.percent)} · ${detail}` : translate("powerBattery", b.percent));
+      } else {
+        parts.push(translate("powerMains"));
+      }
+      if (!state.underVoltage && state.underVoltageSinceBoot) parts.push(translate("powerUnderPast"));
+      return parts.join(" — ");
+    }
+
+    function renderPower() {
+      if (!power) return;
+      const b = power.battery;
+      const low = b && !b.charging && b.percent <= 20;
+      powerButton.className = "display-btn power-btn";
+      if (power.underVoltage) powerButton.classList.add("power--warn");
+      else if (low) powerButton.classList.add("power--low");
+      else if (b && (b.charging || b.full)) powerButton.classList.add("power--charging");
+      // Only fixed markup and numbers from the endpoint go into the button
+      powerButton.innerHTML = power.underVoltage ? ICON_WARN
+        : b ? `${iconBattery(b.percent)}<span class="power-text">${b.percent} %</span>${b.charging ? ICON_BOLT : ""}`
+        : ICON_PLUG;
+      const text = describePower(power);
+      powerButton.setAttribute("aria-label", text);
+      powerButton.title = text;
+      powerButton.hidden = false;
+    }
+
+    function alertIfNeeded() {
+      const b = power.battery;
+      if (power.underVoltage && !warnedUnderVoltage) window.bpToast?.(translate("powerUnder"));
+      warnedUnderVoltage = power.underVoltage;
+      if (!b || b.charging || power.external === true) { warnedBelow = 101; return; }
+      for (const threshold of [5, 15]) {
+        if (b.percent <= threshold && warnedBelow > threshold) {
+          warnedBelow = threshold;
+          window.bpToast?.(translate("powerLow", b.percent));
+          break;
+        }
+      }
+    }
+
+    async function refreshPower() {
+      try {
+        const response = await fetch("power_status.php", { cache: "no-store" });
+        const state = await response.json();
+        if (!response.ok || !state.success) return;
+        state.battery = state.battery && Number.isFinite(state.battery.percent)
+          ? { percent: Math.round(state.battery.percent), charging: state.battery.charging === true, full: state.battery.full === true }
+          : null;
+        power = state;
+        renderPower();
+        alertIfNeeded();
+      } catch (error) {
+        // Keep the last known state
+      }
+    }
+
+    powerButton.addEventListener("click", () => window.bpToast?.(describePower(power)));
+    refreshPower();
+    setInterval(refreshPower, 30000);
+  })();
 
   const rowFragment = document.createDocumentFragment();
   for (let rowNumber = 1; rowNumber <= 170; rowNumber += 1) {
