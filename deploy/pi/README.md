@@ -49,6 +49,9 @@ systemd-analyze                                # boot time
 - **Restore offline** works from the snapshots stored on the Pi.
 - **Boot time**: the Pi 4 firmware alone takes ~3–5 s before Linux starts, so power-on to app is
   typically 15–20 s on Lite. `KIOSK_START_AT=6` is counted from kernel start.
-- The page loads jQuery and the fonts from the internet. Chromium caches them after the first load,
-  but the very first start needs a connection.
+- Works fully offline: jQuery (`vendor/`) and the fonts (`fonts/`) are stored with the app.
+- The kiosk opens `kiosk.html`, which shows the app with two buttons in the header:
+  **rotate** (90° per tap) and **display size** (70–150 %). The choice is saved in
+  `storage/display.json`, so it survives reboots, browser resets and restores.
+- The search bar opens the on-screen keyboard when tapped (the kiosk has no system keyboard).
 - Exit the kiosk for maintenance: SSH in and run `sudo systemctl stop bioplanet-kiosk`.

@@ -391,73 +391,7 @@ $(document).ready(function () {
       displayProducts();
     });
 
-    // Open virtual keyboard on touch devices when available.
-    $("#openKeyboardBtn").on("click", function () {
-      const input = document.getElementById("searchInput");
-      if (!input) return;
-
-      const isTouchDevice =
-        (navigator.maxTouchPoints || 0) > 0 ||
-        window.matchMedia("(pointer: coarse)").matches;
-
-      const initialViewportHeight = window.visualViewport
-        ? window.visualViewport.height
-        : window.innerHeight;
-
-      input.focus({ preventScroll: true });
-      input.click();
-
-      if (document.activeElement !== input) {
-        showKeyboardStatus(
-          translations[currentLang].keyboardFocusFailed,
-          "error",
-        );
-        return;
-      }
-
-      if (!isTouchDevice) {
-        showKeyboardStatus(
-          translations[currentLang].keyboardNoTouch,
-          "warning",
-        );
-        return;
-      }
-
-      if (
-        navigator.virtualKeyboard &&
-        typeof navigator.virtualKeyboard.show === "function"
-      ) {
-        try {
-          navigator.virtualKeyboard.show();
-          showKeyboardStatus(
-            translations[currentLang].keyboardRequested,
-            "info",
-          );
-
-          setTimeout(() => {
-            if (!window.visualViewport) {
-              return;
-            }
-
-            const heightChange =
-              initialViewportHeight - window.visualViewport.height;
-            if (heightChange < 80 && document.activeElement === input) {
-              showKeyboardStatus(
-                translations[currentLang].keyboardLikelySetting,
-                "warning",
-              );
-            }
-          }, 700);
-        } catch (error) {
-          showKeyboardStatus(
-            translations[currentLang].keyboardBlocked,
-            "error",
-          );
-        }
-      } else {
-        showKeyboardStatus(translations[currentLang].keyboardNoApi, "warning");
-      }
-    });
+    // The search keyboard (on-screen, touch) is wired up with the tracker keyboard below.
 
     // Category filter
     $(".category-btn").on("click", function () {
@@ -728,6 +662,14 @@ $(document).ready(function () {
       typing: "Typing:",
       keyboardGenericTitle: "On-screen keyboard",
       keyboardTitle: (name) => `Enter ${name}`,
+      searchField: "a product name or ID",
+      rotateScreen: "Rotate the screen",
+      rotatedTo: (deg) => `Screen rotated ${deg}°`,
+      displaySize: "Display size",
+      displaySmaller: "Smaller",
+      displayBigger: "Bigger",
+      displayReset: "Normal size (100 %)",
+      close: "Close",
       openTextKeyboard: "Open custom keyboard for product name",
       openNumberKeyboard: "Open numeric keypad for product ID",
       keyboardCancel: "Close without saving",
@@ -813,6 +755,14 @@ $(document).ready(function () {
       typing: "Saisie:",
       keyboardGenericTitle: "Clavier virtuel",
       keyboardTitle: (name) => `Saisir ${name}`,
+      searchField: "un nom ou un ID de produit",
+      rotateScreen: "Tourner l'écran",
+      rotatedTo: (deg) => `Écran tourné à ${deg}°`,
+      displaySize: "Taille de l'affichage",
+      displaySmaller: "Plus petit",
+      displayBigger: "Plus grand",
+      displayReset: "Taille normale (100 %)",
+      close: "Fermer",
       openTextKeyboard: "Ouvrir le clavier virtuel pour le nom du produit",
       openNumberKeyboard: "Ouvrir le pavé numérique pour l'ID produit",
       keyboardCancel: "Fermer sans enregistrer",
@@ -899,6 +849,14 @@ $(document).ready(function () {
       typing: "Typen:",
       keyboardGenericTitle: "Schermtoetsenbord",
       keyboardTitle: (name) => `${name} invoeren`,
+      searchField: "een productnaam of ID",
+      rotateScreen: "Scherm draaien",
+      rotatedTo: (deg) => `Scherm ${deg}° gedraaid`,
+      displaySize: "Weergavegrootte",
+      displaySmaller: "Kleiner",
+      displayBigger: "Groter",
+      displayReset: "Normale grootte (100 %)",
+      close: "Sluiten",
       openTextKeyboard: "Aangepast toetsenbord voor productnaam openen",
       openNumberKeyboard: "Numeriek toetsenblok voor product-ID openen",
       keyboardCancel: "Sluiten zonder opslaan",
@@ -1939,7 +1897,7 @@ $(document).ready(function () {
     keyboardTitle.dataset.fieldId = input.id;
     input.inputMode = "none";
     const fieldKey =
-      input.id === "expiryProductName" ? "productName" : input.id === "expiryRowEntry" ? "rowNumber" : "productId";
+      input.id === "searchInput" ? "searchField" : input.id === "expiryProductName" ? "productName" : input.id === "expiryRowEntry" ? "rowNumber" : "productId";
     keyboardTitle.textContent = translate("keyboardTitle", translate(fieldKey));
     isShifted = false;
     updateKeyboardPreview();
@@ -2026,6 +1984,82 @@ $(document).ready(function () {
       if (input) openKeyboard(input, trigger);
     });
   });
+
+  // Search bar: the kiosk has no system keyboard, so tapping the search field
+  // (or its keyboard button) opens the on-screen keyboard. Results filter as you type.
+  const searchField = document.getElementById("searchInput");
+  const searchKeyboardButton = document.getElementById("openKeyboardBtn");
+  if (searchField) {
+    searchField.addEventListener("click", () => {
+      if (keyboardOverlay.hidden) openKeyboard(searchField, searchField);
+    });
+    searchKeyboardButton?.addEventListener("click", () => openKeyboard(searchField, searchField));
+  }
+
+  // Kiosk display controls (rotate + scale). Only shown when the app runs inside
+  // kiosk.html, which owns the rotation and scale (window.parent.bpDisplay).
+  (function setupDisplayControls() {
+    let display = null;
+    try {
+      display = window.parent !== window ? window.parent.bpDisplay : null;
+    } catch (error) {
+      display = null;
+    }
+    const controls = document.getElementById("displayControls");
+    if (!display || !controls) return;
+    controls.hidden = false;
+
+    const rotateButton = document.getElementById("rotateScreenBtn");
+    const scaleButton = document.getElementById("scaleScreenBtn");
+    const overlay = document.getElementById("scaleOverlay");
+    const value = document.getElementById("scaleValue");
+    const down = document.getElementById("scaleDown");
+    const up = document.getElementById("scaleUp");
+    const STEP = 0.1;
+
+    function label() {
+      rotateButton.setAttribute("aria-label", translate("rotateScreen"));
+      rotateButton.title = translate("rotateScreen");
+      scaleButton.setAttribute("aria-label", translate("displaySize"));
+      scaleButton.title = translate("displaySize");
+      document.getElementById("scaleTitle").textContent = translate("displaySize");
+      document.getElementById("scaleClose").setAttribute("aria-label", translate("close"));
+      down.setAttribute("aria-label", translate("displaySmaller"));
+      up.setAttribute("aria-label", translate("displayBigger"));
+      document.getElementById("scaleReset").textContent = translate("displayReset");
+    }
+
+    function show() {
+      const scale = display.get().scale;
+      value.textContent = `${Math.round(scale * 100)} %`;
+      down.disabled = scale <= display.MIN_SCALE + 0.001;
+      up.disabled = scale >= display.MAX_SCALE - 0.001;
+    }
+
+    function closeScale() {
+      overlay.hidden = true;
+      scaleButton.focus({ preventScroll: true });
+    }
+
+    rotateButton.addEventListener("click", () => {
+      const next = display.rotate();
+      window.bpToast?.(translate("rotatedTo", next.rotation));
+    });
+    scaleButton.addEventListener("click", () => {
+      closeTouchOverlays();
+      show();
+      overlay.hidden = false;
+      down.focus({ preventScroll: true });
+    });
+    down.addEventListener("click", () => { display.setScale(display.get().scale - STEP); show(); });
+    up.addEventListener("click", () => { display.setScale(display.get().scale + STEP); show(); });
+    document.getElementById("scaleReset").addEventListener("click", () => { display.reset(); show(); });
+    document.getElementById("scaleClose").addEventListener("click", closeScale);
+    overlay.addEventListener("click", (event) => { if (event.target === overlay) closeScale(); });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !overlay.hidden) closeScale(); });
+    document.querySelectorAll(".lang-btn").forEach((button) => button.addEventListener("click", () => setTimeout(label, 0)));
+    label();
+  })();
 
   const rowFragment = document.createDocumentFragment();
   for (let rowNumber = 1; rowNumber <= 170; rowNumber += 1) {

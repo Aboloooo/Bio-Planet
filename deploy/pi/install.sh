@@ -111,13 +111,16 @@ usermod -aG video,render,input,audio "$KIOSK_USER"
 mkdir -p "$CONF_DIR"
 [ -f "$CONF_DIR/kiosk.conf" ] || cat > "$CONF_DIR/kiosk.conf" <<'EOF'
 # Bio-Planet kiosk settings — edit, then: sudo systemctl restart bioplanet-kiosk
-KIOSK_URL="http://localhost/"
+KIOSK_URL="http://localhost/kiosk.html"
 # Open the app this many seconds after the kernel started (or as soon as the
 # web server answers, if that is later).
 KIOSK_START_AT=6
 # Extra Chromium flags, e.g. "--force-device-scale-factor=1"
 KIOSK_EXTRA_FLAGS=""
 EOF
+
+# kiosk.html adds the rotate / scale buttons around the app (older installs used "/")
+sed -i 's|^KIOSK_URL="http://localhost/"$|KIOSK_URL="http://localhost/kiosk.html"|' "$CONF_DIR/kiosk.conf"
 
 cat > "$BIN_DIR/bioplanet-kiosk" <<EOF
 #!/usr/bin/env bash
