@@ -189,6 +189,12 @@ systemctl set-default graphical.target >/dev/null
 systemctl daemon-reload
 systemctl enable bioplanet-kiosk.service >/dev/null
 
+# Never blank the screen (Raspberry Pi OS setting + kernel console)
+command -v raspi-config >/dev/null && raspi-config nonint do_blanking 1 >/dev/null 2>&1 || true
+for f in /etc/xdg/autostart/*swayidle* /etc/xdg/autostart/*light-locker*; do
+  [ -e "$f" ] && mv "$f" "$f.disabled-by-bioplanet"
+done
+
 # ── 4. Faster, quieter boot ──────────────────────────────────────────────────
 say "Trimming the boot"
 CMDLINE="$BOOT_DIR/cmdline.txt"

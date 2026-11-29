@@ -82,6 +82,18 @@
     })
     .catch(function () {});
   window.addEventListener("resize", apply);
+
+  // Keep the screen on: ask the system not to blank it while the kiosk is shown
+  var wakeLock = null;
+  function keepAwake() {
+    if (!("wakeLock" in navigator) || document.visibilityState !== "visible" || wakeLock) return;
+    navigator.wakeLock.request("screen").then(function (lock) {
+      wakeLock = lock;
+      lock.addEventListener("release", function () { wakeLock = null; setTimeout(keepAwake, 1000); });
+    }).catch(function () { setTimeout(keepAwake, 10000); });
+  }
+  document.addEventListener("visibilitychange", keepAwake);
+  keepAwake();
 })();
 </script>
 </body>
