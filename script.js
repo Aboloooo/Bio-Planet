@@ -2110,9 +2110,11 @@ $(document).ready(function () {
     const ICON_PLUG = SVG('<path d="M12 22v-5"></path><path d="M9 8V2"></path><path d="M15 8V2"></path><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"></path>');
     const ICON_WARN = SVG('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path>');
     const ICON_BOLT = SVG('<path d="M13 2 4 14h7l-1 8 9-12h-7z"></path>', 16);
+    const ICON_MAINS = `${ICON_PLUG}<span class="power-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" focusable="false" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg></span>`;
     const iconBattery = (percent) =>
       SVG(`<rect x="2" y="7" width="17" height="10" rx="2"></rect><path d="M22 11v2"></path><rect x="4.5" y="9.5" width="${(12 * percent / 100).toFixed(1)}" height="5" rx="0.5" fill="currentColor" stroke="none"></rect>`, 26);
     let power = null;
+    let plugInTimer = null; // set while the "just plugged in" icon is shown
     let warnedBelow = 101;
     let warnedUnderVoltage = false;
 
@@ -2133,17 +2135,18 @@ $(document).ready(function () {
     }
 
     function renderPower() {
-      if (!power) return;
+      if (!power || plugInTimer) return;
       const b = power.battery;
       const low = b && !b.charging && b.percent <= 20;
       powerButton.className = "display-btn power-btn";
       if (power.underVoltage) powerButton.classList.add("power--warn");
       else if (low) powerButton.classList.add("power--low");
       else if (b && (b.charging || b.full)) powerButton.classList.add("power--charging");
+      else if (!b) powerButton.classList.add("power--mains");
       // Only fixed markup and numbers from the endpoint go into the button
       powerButton.innerHTML = power.underVoltage ? ICON_WARN
         : b ? `${iconBattery(b.percent)}<span class="power-text">${b.percent} %</span>${b.charging ? ICON_BOLT : ""}`
-        : ICON_PLUG;
+        : ICON_MAINS;
       const text = describePower(power);
       powerButton.setAttribute("aria-label", text);
       powerButton.title = text;
@@ -2172,17 +2175,42 @@ $(document).ready(function () {
         state.battery = state.battery && Number.isFinite(state.battery.percent)
           ? { percent: Math.round(state.battery.percent), charging: state.battery.charging === true, full: state.battery.full === true }
           : null;
+        const justPluggedIn = power && power.battery && state.battery && power.external !== true && state.external === true;
         power = state;
-        renderPower();
+        if (justPluggedIn) showPluggedIn();
+        else renderPower();
         alertIfNeeded();
+        schedulePower();
       } catch (error) {
-        // Keep the last known state
+        schedulePower(); // keep the last known state and try again
       }
+    }
+
+    // Charger plugged in (battery fitted): show the mains icon with its badge popping in,
+    // then fade into the battery-charging state.
+    function showPluggedIn() {
+      clearTimeout(plugInTimer);
+      powerButton.className = "display-btn power-btn power--mains power--just-plugged";
+      powerButton.innerHTML = ICON_MAINS;
+      const text = translate("powerMains");
+      powerButton.setAttribute("aria-label", text);
+      powerButton.title = text;
+      plugInTimer = setTimeout(() => {
+        plugInTimer = null;
+        renderPower();
+        powerButton.classList.add("power--fade-in");
+      }, 2000);
+    }
+
+    // Every 5 s while a battery is fitted (to catch plugging in quickly), else every 30 s
+    let powerPoll = null;
+    function schedulePower() {
+      clearTimeout(powerPoll);
+      powerPoll = setTimeout(refreshPower, power && power.battery ? 5000 : 30000);
     }
 
     powerButton.addEventListener("click", () => window.bpToast?.(describePower(power)));
     refreshPower();
-    setInterval(refreshPower, 30000);
   })();
 
   const rowFragment = document.createDocumentFragment();

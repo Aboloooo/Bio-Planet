@@ -1541,3 +1541,11 @@ html.kiosk-no-pointer, html.kiosk-no-pointer * { cursor: none !important; }
 .lang-menu .lang-btn:active { background: var(--bg-subtle); }
 .lang-menu .lang-btn.active { background: var(--blue-700); color: var(--text-on-brand); }
 .lang-menu .lang-btn.active .lang-code { color: var(--text-on-brand); }
+
+/* Mains power: light green button, green plug, round green badge with a white bolt */
+.power-btn.power--mains { position: relative; width: var(--tap); padding: 0; background: var(--success-bg); border-color: transparent; color: var(--success); overflow: visible; }
+.power-badge { position: absolute; top: -6px; right: -6px; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--success); color: #fff; border: 2px solid var(--bg-surface); box-sizing: border-box; }
+.power--just-plugged .power-badge { animation: bpBadgePop 320ms ease-out both; }
+.power--fade-in > * { animation: bpPowerFade 220ms ease-out both; }
+@keyframes bpBadgePop { 0% { transform: scale(0); } 70% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes bpPowerFade { from { opacity: 0; } to { opacity: 1; } }
