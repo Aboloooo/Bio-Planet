@@ -51,9 +51,23 @@ timedatectl set-timezone "$TIMEZONE" || warn "Could not set timezone"
 # ── 2. App ───────────────────────────────────────────────────────────────────
 say "Installing the app in $APP_DIR"
 if [ -d "$APP_DIR/.git" ]; then
-  git -C "$APP_DIR" fetch --depth 1 origin "$APP_BRANCH"
-  git -C "$APP_DIR" checkout -q "$APP_BRANCH"
-  git -C "$APP_DIR" merge --ff-only -q "origin/$APP_BRANCH" || warn "Local changes in $APP_DIR, app not updated"
+  # Update to the newest version, keeping what the Pi wrote itself
+  keep=$(mktemp -d)
+  cp -a "$APP_DIR/missing_products_notes.txt" "$keep/" 2>/dev/null || true
+  git -C "$APP_DIR" update-index --no-skip-worktree missing_products_notes.txt 2>/dev/null || true
+  if [ -f "$APP_DIR/data.json" ] && ! git -C "$APP_DIR" diff --quiet HEAD -- data.json 2>/dev/null; then
+    cp -a "$APP_DIR/data.json" "$keep/"   # product list edited on the Pi: keep it
+  fi
+  git -C "$APP_DIR" remote set-branches origin "$APP_BRANCH"
+  git -C "$APP_DIR" fetch -q --depth 1 origin "$APP_BRANCH"
+  git -C "$APP_DIR" checkout -q -f -B "$APP_BRANCH" FETCH_HEAD
+  [ -f "$keep/missing_products_notes.txt" ] && cp -a "$keep/missing_products_notes.txt" "$APP_DIR/"
+  if [ -f "$keep/data.json" ]; then
+    cp -a "$keep/data.json" "$APP_DIR/"
+    warn "data.json was edited on this Pi: kept the Pi's version"
+  fi
+  rm -rf "$keep"
+  echo "App at $(git -C "$APP_DIR" log --oneline -1)"
 else
   rm -rf "$APP_DIR"
   git clone --depth 1 --branch "$APP_BRANCH" "$APP_REPO" "$APP_DIR"
