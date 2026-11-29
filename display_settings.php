@@ -1,5 +1,5 @@
 <?php
-// Kiosk screen settings (rotation + scale), kept in storage/display.json so they
+// Kiosk screen settings (rotation + size, 1 = "100 %"), kept in storage/display.json so they
 // survive reboots, browser resets and restores. Used by kiosk.html.
 header('Content-Type: application/json; charset=UTF-8');
 header('Cache-Control: no-store');
@@ -10,10 +10,11 @@ $file = rtrim($storageDirectory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'd
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $saved = is_file($file) ? json_decode((string)file_get_contents($file), true) : null;
     if (!is_array($saved)) {
-        echo json_encode(['saved' => false, 'rotation' => 0, 'scale' => 1]);
+        echo json_encode(['saved' => false, 'rotation' => 0, 'size' => 1]);
         exit;
     }
-    echo json_encode(['saved' => true, 'rotation' => $saved['rotation'] ?? 0, 'scale' => $saved['scale'] ?? 1]);
+    // Files from before the 80 % base have "scale" only: keep the rotation, reset the size
+    echo json_encode(['saved' => true, 'rotation' => $saved['rotation'] ?? 0, 'size' => $saved['size'] ?? 1]);
     exit;
 }
 
@@ -35,8 +36,8 @@ if (($_SERVER['HTTP_X_BIOPLANET'] ?? '') !== '1'
 $raw = file_get_contents('php://input', false, null, 0, 1024);
 $data = json_decode((string)$raw, true);
 $rotation = (int)($data['rotation'] ?? -1);
-$scale = round((float)($data['scale'] ?? 0), 1);
-if (!in_array($rotation, [0, 90, 180, 270], true) || $scale < 0.7 || $scale > 1.5) {
+$size = round((float)($data['size'] ?? 0), 1);
+if (!in_array($rotation, [0, 90, 180, 270], true) || $size < 0.7 || $size > 1.5) {
     http_response_code(422);
     echo json_encode(['success' => false]);
     exit;
@@ -48,7 +49,7 @@ if (!is_dir($storageDirectory) && !mkdir($storageDirectory, 0750, true) && !is_d
     exit;
 }
 $tmp = $file . '.tmp.' . getmypid();
-$ok = file_put_contents($tmp, json_encode(['rotation' => $rotation, 'scale' => $scale]) . PHP_EOL, LOCK_EX) !== false
+$ok = file_put_contents($tmp, json_encode(['rotation' => $rotation, 'size' => $size]) . PHP_EOL, LOCK_EX) !== false
     && rename($tmp, $file);
 if (!$ok) {
     @unlink($tmp);

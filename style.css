@@ -1195,7 +1195,7 @@
 @layer components {
   /* ---------- Base ---------- */
   body { background: var(--bg-canvas); color: var(--text-primary); padding: 0; font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
-  .container { max-width: none; margin: 0; padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; min-height: 100vh; }
+  .container { width: 100%; max-width: none; margin: 0; padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; min-height: 100vh; }
   :focus-visible { outline: 3px solid var(--blue-600); outline-offset: 2px; }
   button { font-family: var(--font-body); }
   .icon-mask::before, [class*="btn-icon-"]::before { content: ""; width: 20px; height: 20px; flex: none; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
@@ -1515,3 +1515,6 @@
 .scale-step:disabled { opacity: .4; pointer-events: none; }
 .scale-value { display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--border-strong); border-radius: var(--radius-lg); font-family: var(--font-heading); font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-primary); }
 .scale-reset { width: 100%; justify-content: center; }
+
+/* Kiosk: no mouse pointer on the touchscreen (it comes back when a real mouse moves) */
+html.kiosk-no-pointer, html.kiosk-no-pointer * { cursor: none !important; }

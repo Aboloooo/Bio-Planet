@@ -11,7 +11,7 @@
   restores), with a copy in localStorage for an instant first paint.
 -->
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; background: #F5F6F2; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; background: #F5F6F2; cursor: none; }
   #app { position: absolute; top: 0; left: 0; border: 0; display: block; transform-origin: 0 0; background: #F5F6F2; }
 </style>
 </head>
@@ -20,14 +20,16 @@
 <script>
 (function () {
   "use strict";
-  var KEY = "bp-display";
+  var KEY = "bp-display-v2";
+  // This screen looks right at 80 %: that is shown to staff as "100 %".
+  var BASE_SCALE = 0.8;
   var ROTATIONS = [0, 90, 180, 270];
   var MIN_SCALE = 0.7, MAX_SCALE = 1.5;
   var frame = document.getElementById("app");
   var state = { rotation: 0, scale: 1 };
 
   function clean(s) {
-    var r = Number(s && s.rotation), k = Number(s && s.scale);
+    var r = Number(s && s.rotation), k = Number(s && s.size);
     return {
       rotation: ROTATIONS.indexOf(r) >= 0 ? r : 0,
       scale: isFinite(k) ? Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round(k * 10) / 10)) : 1
@@ -37,19 +39,21 @@
   function apply() {
     var W = window.innerWidth, H = window.innerHeight;
     var swap = state.rotation % 180 !== 0;
-    var w = (swap ? H : W) / state.scale, h = (swap ? W : H) / state.scale;
+    var k = state.scale * BASE_SCALE;
+    var w = (swap ? H : W) / k, h = (swap ? W : H) / k;
     var t = { 0: "", 90: "translate(" + W + "px,0) rotate(90deg)", 180: "translate(" + W + "px," + H + "px) rotate(180deg)", 270: "translate(0," + H + "px) rotate(270deg)" }[state.rotation];
     frame.style.width = w + "px";
     frame.style.height = h + "px";
-    frame.style.transform = (t + " scale(" + state.scale + ")").trim();
+    frame.style.transform = (t + " scale(" + k + ")").trim();
   }
 
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    var saved = { rotation: state.rotation, size: state.scale };
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
     fetch("display_settings.php", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Bioplanet": "1" },
-      body: JSON.stringify(state),
+      body: JSON.stringify(saved),
       cache: "no-store"
     }).catch(function () {});
   }
@@ -61,12 +65,13 @@
     return state;
   }
 
-  // Used by the app's rotate / scale buttons (same origin)
+  // Used by the app's rotate / size buttons (same origin). "scale" is the size shown
+  // to staff (1 = "100 %"); the real zoom is scale × BASE_SCALE.
   window.bpDisplay = {
     get: function () { return { rotation: state.rotation, scale: state.scale }; },
-    rotate: function () { return set({ rotation: (state.rotation + 90) % 360, scale: state.scale }); },
-    setScale: function (scale) { return set({ rotation: state.rotation, scale: scale }); },
-    reset: function () { return set({ rotation: state.rotation, scale: 1 }); },
+    rotate: function () { return set({ rotation: (state.rotation + 90) % 360, size: state.scale }); },
+    setScale: function (scale) { return set({ rotation: state.rotation, size: scale }); },
+    reset: function () { return set({ rotation: state.rotation, size: 1 }); },
     MIN_SCALE: MIN_SCALE, MAX_SCALE: MAX_SCALE
   };
 
@@ -77,7 +82,7 @@
     .then(function (s) {
       if (!s || !s.saved) return;
       state = clean(s);
-      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
       apply();
     })
     .catch(function () {});
