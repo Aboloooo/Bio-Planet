@@ -55,4 +55,6 @@ systemd-analyze                                # boot time
   and **display size** ("100 %" = 80 % zoom, range 70–150 %). The choice is saved in
   `storage/display.json`, so it survives reboots, browser resets and restores.
 - The search bar opens the on-screen keyboard when tapped (the kiosk has no system keyboard).
-- Exit the kiosk for maintenance: SSH in and run `sudo systemctl stop bioplanet-kiosk`.
+- **Desktop for maintenance**: keyboard on the Pi → **Ctrl+Alt+F2** → log in → `sudo bioplanet-mode desktop`.
+  The desktop stays until the next reboot; `sudo bioplanet-mode kiosk` (or a reboot) brings the kiosk back.
+  Needs the Raspberry Pi OS image *with desktop* (Lite has none).

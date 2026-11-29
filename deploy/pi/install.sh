@@ -226,6 +226,7 @@ say "Installing the nightly backup"
 SRC="$APP_DIR/deploy/pi"
 install -m 755 "$SRC/bioplanet-backup.sh"  "$BIN_DIR/bioplanet-backup"
 install -m 755 "$SRC/bioplanet-restore.sh" "$BIN_DIR/bioplanet-restore"
+install -m 755 "$SRC/bioplanet-mode.sh"    "$BIN_DIR/bioplanet-mode"
 if [ -f "$CONF_DIR/backup.conf" ]; then
   # Upgrade older settings: 14-day retention, always keep the 7 newest
   sed -i '/^# Snapshot folders older than/,/^RETENTION_DAYS=/d; /^RETENTION_DAYS=/d' "$CONF_DIR/backup.conf"
@@ -261,6 +262,7 @@ say "Done"
 cat <<EOF
   App:      $APP_DIR  (http://$(hostname -I 2>/dev/null | awk '{print $1}')/ from another device)
   Kiosk:    starts on boot — settings in $CONF_DIR/kiosk.conf
+  Desktop:  sudo bioplanet-mode desktop   (until reboot; back: sudo bioplanet-mode kiosk)
   Backup:   every night at 00:00, also offline (pushed when back online)
             keeps 14 days, never fewer than the 7 newest
             run now:  sudo bioplanet-backup     state:  sudo bioplanet-backup --status
