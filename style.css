@@ -1518,3 +1518,10 @@
 
 /* Kiosk: no mouse pointer on the touchscreen (it comes back when a real mouse moves) */
 html.kiosk-no-pointer, html.kiosk-no-pointer * { cursor: none !important; }
+
+/* Power indicator (kiosk header) */
+.power-btn { width: auto; min-width: var(--tap); gap: 4px; padding: 0 10px; color: var(--blue-700); }
+.power-btn .power-text { font-family: var(--font-body); font-size: 14px; line-height: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.power-btn.power--charging { background: var(--success-bg); border-color: transparent; color: var(--success); }
+.power-btn.power--low { background: var(--danger-bg); border-color: transparent; color: var(--danger); }
+.power-btn.power--warn { background: var(--warning-bg); border-color: transparent; color: var(--warning); }

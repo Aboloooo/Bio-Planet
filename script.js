@@ -663,6 +663,15 @@ $(document).ready(function () {
       keyboardGenericTitle: "On-screen keyboard",
       keyboardTitle: (name) => `Enter ${name}`,
       searchField: "a product name or ID",
+      power: "Power",
+      powerMains: "Running on mains power",
+      powerBattery: (p) => `Battery ${p} %`,
+      powerCharging: "charging",
+      powerFull: "fully charged",
+      powerOnBattery: "running on battery",
+      powerLow: (p) => `Battery low (${p} %): plug in the charger`,
+      powerUnder: "Power supply too weak: use the official Raspberry Pi power supply (5.1 V, 3 A)",
+      powerUnderPast: "The power supply was too weak since start-up",
       rotateScreen: "Turn the screen upside down",
       rotatedTo: () => "Screen turned around",
       displaySize: "Display size",
@@ -756,6 +765,15 @@ $(document).ready(function () {
       keyboardGenericTitle: "Clavier virtuel",
       keyboardTitle: (name) => `Saisir ${name}`,
       searchField: "un nom ou un ID de produit",
+      power: "Alimentation",
+      powerMains: "Branché sur secteur",
+      powerBattery: (p) => `Batterie ${p} %`,
+      powerCharging: "en charge",
+      powerFull: "chargée",
+      powerOnBattery: "sur batterie",
+      powerLow: (p) => `Batterie faible (${p} %) : branchez le chargeur`,
+      powerUnder: "Alimentation trop faible : utilisez l'alimentation officielle Raspberry Pi (5,1 V, 3 A)",
+      powerUnderPast: "L'alimentation a été trop faible depuis le démarrage",
       rotateScreen: "Retourner l'écran",
       rotatedTo: () => "Écran retourné",
       displaySize: "Taille de l'affichage",
@@ -850,6 +868,15 @@ $(document).ready(function () {
       keyboardGenericTitle: "Schermtoetsenbord",
       keyboardTitle: (name) => `${name} invoeren`,
       searchField: "een productnaam of ID",
+      power: "Voeding",
+      powerMains: "Op netstroom",
+      powerBattery: (p) => `Batterij ${p} %`,
+      powerCharging: "wordt opgeladen",
+      powerFull: "volledig opgeladen",
+      powerOnBattery: "op batterij",
+      powerLow: (p) => `Batterij bijna leeg (${p} %): sluit de lader aan`,
+      powerUnder: "Voeding te zwak: gebruik de officiële Raspberry Pi-voeding (5,1 V, 3 A)",
+      powerUnderPast: "De voeding was te zwak sinds het opstarten",
       rotateScreen: "Scherm omdraaien",
       rotatedTo: () => "Scherm omgedraaid",
       displaySize: "Weergavegrootte",
@@ -2072,8 +2099,90 @@ $(document).ready(function () {
     document.getElementById("scaleClose").addEventListener("click", closeScale);
     overlay.addEventListener("click", (event) => { if (event.target === overlay) closeScale(); });
     document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !overlay.hidden) closeScale(); });
-    document.querySelectorAll(".lang-btn").forEach((button) => button.addEventListener("click", () => setTimeout(label, 0)));
+    document.querySelectorAll(".lang-btn").forEach((button) => button.addEventListener("click", () => setTimeout(() => { label(); renderPower(); }, 0)));
     label();
+
+    // Power indicator: plug on mains; battery level once a battery is fitted;
+    // warning when the power supply is too weak. Refreshed every 30 s.
+    const powerButton = document.getElementById("powerStatus");
+    const SVG = (body, size = 22) =>
+      `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+    const ICON_PLUG = SVG('<path d="M12 22v-5"></path><path d="M9 8V2"></path><path d="M15 8V2"></path><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"></path>');
+    const ICON_WARN = SVG('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path>');
+    const ICON_BOLT = SVG('<path d="M13 2 4 14h7l-1 8 9-12h-7z"></path>', 16);
+    const iconBattery = (percent) =>
+      SVG(`<rect x="2" y="7" width="17" height="10" rx="2"></rect><path d="M22 11v2"></path><rect x="4.5" y="9.5" width="${(12 * percent / 100).toFixed(1)}" height="5" rx="0.5" fill="currentColor" stroke="none"></rect>`, 26);
+    let power = null;
+    let warnedBelow = 101;
+    let warnedUnderVoltage = false;
+
+    function describePower(state) {
+      if (!state) return translate("power");
+      const parts = [];
+      if (state.underVoltage) parts.push(translate("powerUnder"));
+      if (state.battery) {
+        const b = state.battery;
+        const detail = b.charging ? translate("powerCharging") : b.full ? translate("powerFull")
+          : state.external === false ? translate("powerOnBattery") : "";
+        parts.push(detail ? `${translate("powerBattery", b.percent)} · ${detail}` : translate("powerBattery", b.percent));
+      } else {
+        parts.push(translate("powerMains"));
+      }
+      if (!state.underVoltage && state.underVoltageSinceBoot) parts.push(translate("powerUnderPast"));
+      return parts.join(" — ");
+    }
+
+    function renderPower() {
+      if (!power) return;
+      const b = power.battery;
+      const low = b && !b.charging && b.percent <= 20;
+      powerButton.className = "display-btn power-btn";
+      if (power.underVoltage) powerButton.classList.add("power--warn");
+      else if (low) powerButton.classList.add("power--low");
+      else if (b && (b.charging || b.full)) powerButton.classList.add("power--charging");
+      // Only fixed markup and numbers from the endpoint go into the button
+      powerButton.innerHTML = power.underVoltage ? ICON_WARN
+        : b ? `${iconBattery(b.percent)}<span class="power-text">${b.percent} %</span>${b.charging ? ICON_BOLT : ""}`
+        : ICON_PLUG;
+      const text = describePower(power);
+      powerButton.setAttribute("aria-label", text);
+      powerButton.title = text;
+      powerButton.hidden = false;
+    }
+
+    function alertIfNeeded() {
+      const b = power.battery;
+      if (power.underVoltage && !warnedUnderVoltage) window.bpToast?.(translate("powerUnder"));
+      warnedUnderVoltage = power.underVoltage;
+      if (!b || b.charging || power.external === true) { warnedBelow = 101; return; }
+      for (const threshold of [5, 15]) {
+        if (b.percent <= threshold && warnedBelow > threshold) {
+          warnedBelow = threshold;
+          window.bpToast?.(translate("powerLow", b.percent));
+          break;
+        }
+      }
+    }
+
+    async function refreshPower() {
+      try {
+        const response = await fetch("power_status.php", { cache: "no-store" });
+        const state = await response.json();
+        if (!response.ok || !state.success) return;
+        state.battery = state.battery && Number.isFinite(state.battery.percent)
+          ? { percent: Math.round(state.battery.percent), charging: state.battery.charging === true, full: state.battery.full === true }
+          : null;
+        power = state;
+        renderPower();
+        alertIfNeeded();
+      } catch (error) {
+        // Keep the last known state
+      }
+    }
+
+    powerButton.addEventListener("click", () => window.bpToast?.(describePower(power)));
+    refreshPower();
+    setInterval(refreshPower, 30000);
   })();
 
   const rowFragment = document.createDocumentFragment();

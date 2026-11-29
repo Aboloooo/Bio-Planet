@@ -33,6 +33,27 @@ If the backup repo already holds a snapshot, the installer offers to restore it.
 Plain files, not a zip: readable on GitHub, and Git only stores what changed.
 Product photos (`products/`) are in the app repo, so they are not copied again.
 
+## Power icon (header, kiosk only)
+| Icon | Meaning |
+|---|---|
+| Plug (blue) | Running on mains power, no battery found |
+| Warning (orange) | Power supply too weak (Pi under-voltage): use the official 5.1 V / 3 A supply. Also shown as a message |
+| Battery + % (blue) | Battery fitted, level in % |
+| Battery + % + bolt (green) | Charging or full |
+| Battery + % (red) | 20 % or less on battery; a message appears at 15 % and 5 % |
+
+Tap the icon to see the status in words. It refreshes every 30 s.
+
+**Adding a battery later** (UPS HAT): nothing to change in the app if either
+- the HAT has a Linux driver: it appears in `/sys/class/power_supply/` (check with
+  `ls /sys/class/power_supply/`), or
+- the HAT's own tool writes this file at least every 5 minutes:
+  ```json
+  /run/bioplanet/power.json
+  {"battery": {"percent": 84, "charging": true}, "external": true}
+  ```
+  (`external` = charger / mains connected). Tell Claude which HAT you bought and it can write that small script.
+
 ## Useful commands
 ```bash
 sudo bioplanet-backup                          # back up now
