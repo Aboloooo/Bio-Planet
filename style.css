@@ -1525,3 +1525,19 @@ html.kiosk-no-pointer, html.kiosk-no-pointer * { cursor: none !important; }
 .power-btn.power--charging { background: var(--success-bg); border-color: transparent; color: var(--success); }
 .power-btn.power--low { background: var(--danger-bg); border-color: transparent; color: var(--danger); }
 .power-btn.power--warn { background: var(--warning-bg); border-color: transparent; color: var(--warning); }
+
+/* Language: one toggle + dropdown menu */
+.shop-header .language-selector.lang-dropdown { position: relative; display: block; padding: 0; border: 0; background: transparent; }
+.lang-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 12px 0 14px; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--blue-700); font-family: var(--font-body); font-size: 16px; font-weight: 700; box-shadow: none; cursor: pointer; }
+.lang-toggle:active { background: var(--bg-subtle); }
+.lang-toggle:focus-visible { outline: 3px solid var(--blue-600); outline-offset: 2px; }
+.lang-toggle .lang-chevron { transition: transform 150ms ease-out; }
+.lang-toggle[aria-expanded="true"] .lang-chevron { transform: rotate(180deg); }
+.lang-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 120; display: flex; flex-direction: column; gap: 4px; min-width: 200px; padding: 6px; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-overlay); animation: bpScaleIn 0.15s ease-out; }
+.lang-menu[hidden] { display: none; }
+.lang-menu .lang-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--tap); padding: 0 14px; border-radius: var(--radius-md); text-align: left; font-size: 16px; color: var(--text-primary); }
+.lang-menu .lang-btn .lang-code { min-width: 28px; font-weight: 800; color: var(--blue-700); }
+.lang-menu .lang-btn .lang-name { font-weight: 600; }
+.lang-menu .lang-btn:active { background: var(--bg-subtle); }
+.lang-menu .lang-btn.active { background: var(--blue-700); color: var(--text-on-brand); }
+.lang-menu .lang-btn.active .lang-code { color: var(--text-on-brand); }

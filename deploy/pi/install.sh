@@ -141,6 +141,9 @@ up=\$(cut -d. -f1 /proc/uptime)
 sed -i 's/"exited_cleanly":false/"exited_cleanly":true/; s/"exit_type":"[^"]*"/"exit_type":"Normal"/' \
   "\$PROFILE/Default/Preferences" 2>/dev/null || true
 
+# The browser keeps the normal pointer images (shown only when a real mouse moves)
+unset XCURSOR_PATH XCURSOR_THEME
+
 exec $CHROMIUM_BIN \\
   --kiosk "\$KIOSK_URL" \\
   --ozone-platform=wayland \\
@@ -153,6 +156,24 @@ exec $CHROMIUM_BIN \\
   \$KIOSK_EXTRA_FLAGS
 EOF
 chmod 755 "$BIN_DIR/bioplanet-kiosk"
+
+# Invisible pointer for the kiosk: the screen system draws its own pointer, which a
+# touchscreen never moves, so give it a transparent cursor theme
+CURSOR_DIR=/usr/local/share/bioplanet-cursors
+python3 - "$CURSOR_DIR/default/cursors" <<'CURSORS'
+import os, struct, sys
+d = sys.argv[1]; os.makedirs(d, exist_ok=True)
+size = 24  # 1x1 fully transparent Xcursor image
+image = struct.pack("<9I", 36, 0xFFFD0002, size, 1, 1, 1, 0, 0, 0) + struct.pack("<I", 0)
+data = b"Xcur" + struct.pack("<3I", 16, 0x10000, 1) + struct.pack("<3I", 0xFFFD0002, size, 28) + image
+names = ["left_ptr", "default", "arrow", "top_left_arrow", "pointer", "hand1", "hand2", "text", "xterm",
+         "watch", "wait", "progress", "left_ptr_watch", "crosshair", "move", "grab", "grabbing",
+         "not-allowed", "all-scroll", "col-resize", "row-resize", "e-resize", "w-resize", "n-resize",
+         "s-resize", "ne-resize", "nw-resize", "se-resize", "sw-resize", "ew-resize", "ns-resize", "help"]
+for n in names:
+    open(os.path.join(d, n), "wb").write(data)
+open(os.path.join(os.path.dirname(d), "index.theme"), "w").write("[Icon Theme]\nName=default\n")
+CURSORS
 
 cat > /etc/systemd/system/bioplanet-kiosk.service <<EOF
 [Unit]
@@ -174,6 +195,9 @@ StandardError=journal
 UtmpIdentifier=tty1
 UtmpMode=user
 Environment=XDG_SESSION_TYPE=wayland
+Environment=XCURSOR_PATH=$CURSOR_DIR
+Environment=XCURSOR_THEME=default
+Environment=XCURSOR_SIZE=24
 ExecStart=/usr/bin/cage -s -- $BIN_DIR/bioplanet-kiosk
 Restart=always
 RestartSec=2

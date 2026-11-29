@@ -32,10 +32,17 @@
                     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 9 6l5 12"></path><path d="M5.7 14h6.6"></path><path d="M15 18l3-7.5 3 7.5"></path><path d="M15.9 16h4.2"></path></svg>
                 </button>
             </div>
-            <div class="language-selector" aria-label="Language">
-                <button class="lang-btn" data-lang="en">EN</button>
-                <button class="lang-btn active" data-lang="fr">FR</button>
-                <button class="lang-btn" data-lang="nl">NL</button>
+            <div class="language-selector lang-dropdown">
+                <button id="langToggle" class="lang-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="Langue : Français">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    <span id="langCurrent">FR</span>
+                    <svg class="lang-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+                <div id="langMenu" class="lang-menu" role="menu" aria-label="Langue" hidden>
+                    <button class="lang-btn active" data-lang="fr" type="button" role="menuitemradio" aria-checked="true"><span class="lang-code">FR</span><span class="lang-name">Français</span></button>
+                    <button class="lang-btn" data-lang="nl" type="button" role="menuitemradio" aria-checked="false"><span class="lang-code">NL</span><span class="lang-name">Nederlands</span></button>
+                    <button class="lang-btn" data-lang="en" type="button" role="menuitemradio" aria-checked="false"><span class="lang-code">EN</span><span class="lang-name">English</span></button>
+                </div>
             </div>
             <div class="last-update">
                 <span id="currentDate"></span><br>

@@ -2393,3 +2393,55 @@ $(document).ready(function () {
     });
   });
 })();
+
+// Language: one button showing the current language, opening a small menu.
+(function () {
+  const toggle = document.getElementById("langToggle");
+  const menu = document.getElementById("langMenu");
+  const current = document.getElementById("langCurrent");
+  if (!toggle || !menu) return;
+  const items = [...menu.querySelectorAll(".lang-btn")];
+  const toggleLabel = { fr: "Langue", nl: "Taal", en: "Language" };
+
+  function sync() {
+    const active = menu.querySelector(".lang-btn.active") || items[0];
+    current.textContent = active.dataset.lang.toUpperCase();
+    const name = active.querySelector(".lang-name")?.textContent || "";
+    toggle.setAttribute("aria-label", `${toggleLabel[active.dataset.lang] || "Language"} : ${name}`);
+    menu.setAttribute("aria-label", toggleLabel[active.dataset.lang] || "Language");
+    items.forEach((item) => item.setAttribute("aria-checked", String(item === active)));
+  }
+
+  function open() {
+    menu.hidden = false;
+    toggle.setAttribute("aria-expanded", "true");
+    (menu.querySelector(".lang-btn.active") || items[0]).focus({ preventScroll: true });
+  }
+
+  function close(focusToggle) {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+    if (focusToggle) toggle.focus({ preventScroll: true });
+  }
+
+  toggle.addEventListener("click", () => (menu.hidden ? open() : close(true)));
+  // The language buttons keep their own handlers; here we only close and update the label
+  items.forEach((item) => item.addEventListener("click", () => setTimeout(() => { sync(); close(true); }, 0)));
+  document.addEventListener("pointerdown", (event) => {
+    if (!menu.hidden && !menu.contains(event.target) && !toggle.contains(event.target)) close(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (menu.hidden) return;
+    if (event.key === "Escape") close(true);
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const i = items.indexOf(document.activeElement);
+      const next = event.key === "ArrowDown" ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+      items[next].focus();
+    }
+  });
+  // Language changes from elsewhere (e.g. the on-screen keyboard's language key)
+  new MutationObserver(sync).observe(menu, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  sync();
+})();
