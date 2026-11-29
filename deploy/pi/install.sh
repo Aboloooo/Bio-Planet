@@ -11,7 +11,8 @@
 #   2. Turns the Pi into a kiosk: Chromium full screen on the touchscreen, no desktop,
 #      started by systemd as soon as the web server answers (target: 6 s after kernel start)
 #   3. Trims the boot (quiet boot, no splash, no wait-for-network, unused services off)
-#   4. Sets up the nightly backup (00:00) to GitHub and, if a backup exists, offers to restore it
+#   4. Sets up the nightly backup (00:00, works offline, pushed to GitHub when online)
+#      and, if a backup exists, offers to restore it
 set -euo pipefail
 
 APP_REPO="${APP_REPO:-https://github.com/Aboloooo/Bio-Planet.git}"
@@ -202,13 +203,22 @@ say "Installing the nightly backup"
 SRC="$APP_DIR/deploy/pi"
 install -m 755 "$SRC/bioplanet-backup.sh"  "$BIN_DIR/bioplanet-backup"
 install -m 755 "$SRC/bioplanet-restore.sh" "$BIN_DIR/bioplanet-restore"
-[ -f "$CONF_DIR/backup.conf" ] || install -m 644 "$SRC/backup.conf" "$CONF_DIR/backup.conf"
-install -m 644 "$SRC/bioplanet-backup.service" /etc/systemd/system/
-install -m 644 "$SRC/bioplanet-backup.timer"   /etc/systemd/system/
+if [ -f "$CONF_DIR/backup.conf" ]; then
+  # Upgrade older settings: 14-day retention, always keep the 7 newest
+  sed -i '/^# Snapshot folders older than/,/^RETENTION_DAYS=/d; /^RETENTION_DAYS=/d' "$CONF_DIR/backup.conf"
+  grep -q '^KEEP_DAYS=' "$CONF_DIR/backup.conf" || printf '%s\n' \
+    '# Delete snapshots older than KEEP_DAYS, but always keep the KEEP_MIN newest' \
+    'KEEP_DAYS=14' 'KEEP_MIN=7' >> "$CONF_DIR/backup.conf"
+else
+  install -m 644 "$SRC/backup.conf" "$CONF_DIR/backup.conf"
+fi
+for unit in bioplanet-backup.service bioplanet-backup.timer \
+            bioplanet-backup-push.service bioplanet-backup-push.timer; do
+  install -m 644 "$SRC/$unit" /etc/systemd/system/
+done
 systemctl daemon-reload
-systemctl enable --now bioplanet-backup.timer >/dev/null
-# No clock battery on the Pi: let the backup wait for the real time from the network
-systemctl enable systemd-time-wait-sync.service >/dev/null 2>&1 || true
+systemctl enable --now bioplanet-backup.timer bioplanet-backup-push.timer >/dev/null
+systemctl disable systemd-time-wait-sync.service >/dev/null 2>&1 || true
 
 "$BIN_DIR/bioplanet-backup" --setup-key
 
@@ -228,8 +238,9 @@ say "Done"
 cat <<EOF
   App:      $APP_DIR  (http://$(hostname -I 2>/dev/null | awk '{print $1}')/ from another device)
   Kiosk:    starts on boot — settings in $CONF_DIR/kiosk.conf
-  Backup:   every night at 00:00 — run now:  sudo bioplanet-backup
-            next run:  systemctl list-timers bioplanet-backup.timer
+  Backup:   every night at 00:00, also offline (pushed when back online)
+            keeps 14 days, never fewer than the 7 newest
+            run now:  sudo bioplanet-backup     state:  sudo bioplanet-backup --status
   Restore:  sudo bioplanet-restore            (latest)
             sudo bioplanet-restore 2026-12-01 (a given day)
 

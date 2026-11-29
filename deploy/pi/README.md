@@ -18,6 +18,8 @@ If the backup repo already holds a snapshot, the installer offers to restore it.
 | App | `/var/www/bio-planet`, served by Apache + PHP on port 80 |
 | Kiosk | Chromium full screen in `cage` (no desktop), opens 6 s after the kernel starts or as soon as Apache answers. Restarts itself if it crashes. Settings: `/etc/bioplanet/kiosk.conf` |
 | Backup | Every night at **00:00** (or right after boot if the Pi was off) → `snapshots/YYYY-MM-DD/` in the backup repo |
+| No internet | The snapshot is still taken and kept on the Pi (`/var/lib/bioplanet-backup`); it is pushed automatically within 15 min of the connection coming back |
+| Retention | Snapshots older than **14 days** are deleted, but the **7 newest are always kept** (e.g. after a long power-off). Deleted ones stay in the Git history. Settings: `KEEP_DAYS` / `KEEP_MIN` in `/etc/bioplanet/backup.conf` |
 | Restore | `sudo bioplanet-restore` (latest), `sudo bioplanet-restore 2026-12-01`, `sudo bioplanet-restore --list` |
 
 ## What is backed up
@@ -34,6 +36,7 @@ Product photos (`products/`) are in the app repo, so they are not copied again.
 ## Useful commands
 ```bash
 sudo bioplanet-backup                          # back up now
+sudo bioplanet-backup --status                 # last snapshot, how many wait to be pushed
 systemctl list-timers bioplanet-backup.timer   # next run
 journalctl -u bioplanet-backup -n 20           # last backup log
 sudo systemctl restart bioplanet-kiosk         # reload the screen
@@ -41,6 +44,9 @@ systemd-analyze                                # boot time
 ```
 
 ## Notes
+- **Clock**: the Pi has no clock battery. If it starts without internet, the date may be wrong until it
+  reconnects; each `manifest.json` records `clockSynced` so such snapshots can be spotted.
+- **Restore offline** works from the snapshots stored on the Pi.
 - **Boot time**: the Pi 4 firmware alone takes ~3–5 s before Linux starts, so power-on to app is
   typically 15–20 s on Lite. `KIOSK_START_AT=6` is counted from kernel start.
 - The page loads jQuery and the fonts from the internet. Chromium caches them after the first load,

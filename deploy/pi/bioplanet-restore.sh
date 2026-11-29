@@ -28,8 +28,13 @@ done
 
 if [ ! -d "$BACKUP_REPO_DIR/.git" ]; then
   git clone -q --branch "$BACKUP_BRANCH" "$REMOTE" "$BACKUP_REPO_DIR" || die "cannot reach the backup repo"
+elif timeout 60 git -C "$BACKUP_REPO_DIR" fetch -q origin "$BACKUP_BRANCH" 2>/dev/null; then
+  # Update from GitHub only if no snapshot is waiting to be pushed (never lose local ones)
+  if [ "$(git -C "$BACKUP_REPO_DIR" rev-list --count "origin/$BACKUP_BRANCH..HEAD" 2>/dev/null || echo 1)" -eq 0 ]; then
+    git -C "$BACKUP_REPO_DIR" reset -q --hard "origin/$BACKUP_BRANCH"
+  fi
 else
-  git -C "$BACKUP_REPO_DIR" fetch -q origin "$BACKUP_BRANCH" && git -C "$BACKUP_REPO_DIR" reset -q --hard "origin/$BACKUP_BRANCH"
+  echo "Offline: using the snapshots stored on this Pi."
 fi
 SNAPS="$BACKUP_REPO_DIR/snapshots"
 

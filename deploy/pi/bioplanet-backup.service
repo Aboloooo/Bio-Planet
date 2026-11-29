@@ -1,7 +1,6 @@
 [Unit]
-Description=Bio-Planet backup to GitHub
-Wants=network-online.target time-sync.target
-After=network-online.target time-sync.target apache2.service
+Description=Bio-Planet backup (snapshot on the Pi, then push to GitHub)
+After=apache2.service
 
 [Service]
 Type=oneshot
