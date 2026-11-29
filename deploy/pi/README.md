@@ -1,0 +1,48 @@
+# Bio-Planet on a Raspberry Pi 4 (kiosk + nightly backup)
+
+## 1. Prepare the SD card
+Raspberry Pi Imager → **Raspberry Pi OS Lite (64-bit)** (Desktop also works, but Lite boots faster).
+In the Imager settings: hostname `bioplanet`, a user, Wi-Fi, time zone *Europe/Luxembourg*, enable SSH.
+
+## 2. Install (on the Pi, once)
+```bash
+curl -fsSL https://raw.githubusercontent.com/Aboloooo/Bio-Planet/main/deploy/pi/install.sh | sudo bash
+```
+Near the end it prints a **backup key**. On GitHub: *Bio-Planet-backup-repo → Settings → Deploy keys →
+Add deploy key*, paste it, tick **Allow write access**, save, then press Enter on the Pi.
+If the backup repo already holds a snapshot, the installer offers to restore it. Then `sudo reboot`.
+
+## What you get
+| | |
+|---|---|
+| App | `/var/www/bio-planet`, served by Apache + PHP on port 80 |
+| Kiosk | Chromium full screen in `cage` (no desktop), opens 6 s after the kernel starts or as soon as Apache answers. Restarts itself if it crashes. Settings: `/etc/bioplanet/kiosk.conf` |
+| Backup | Every night at **00:00** (or right after boot if the Pi was off) → `snapshots/YYYY-MM-DD/` in the backup repo |
+| Restore | `sudo bioplanet-restore` (latest), `sudo bioplanet-restore 2026-12-01`, `sudo bioplanet-restore --list` |
+
+## What is backed up
+| File in snapshot | From the app | What |
+|---|---|---|
+| `data.json` | `data.json` | Product catalogue |
+| `expiry_entries.json` | `storage/expiry_entries.json` | Expiry dates entered by staff |
+| `missing_products_notes.txt` | `missing_products_notes.txt` | "Missing product" notes from staff |
+| `manifest.json` | — | Date, app commit, counts, SHA-256 of each file (checked before a restore) |
+
+Plain files, not a zip: readable on GitHub, and Git only stores what changed.
+Product photos (`products/`) are in the app repo, so they are not copied again.
+
+## Useful commands
+```bash
+sudo bioplanet-backup                          # back up now
+systemctl list-timers bioplanet-backup.timer   # next run
+journalctl -u bioplanet-backup -n 20           # last backup log
+sudo systemctl restart bioplanet-kiosk         # reload the screen
+systemd-analyze                                # boot time
+```
+
+## Notes
+- **Boot time**: the Pi 4 firmware alone takes ~3–5 s before Linux starts, so power-on to app is
+  typically 15–20 s on Lite. `KIOSK_START_AT=6` is counted from kernel start.
+- The page loads jQuery and the fonts from the internet. Chromium caches them after the first load,
+  but the very first start needs a connection.
+- Exit the kiosk for maintenance: SSH in and run `sudo systemctl stop bioplanet-kiosk`.

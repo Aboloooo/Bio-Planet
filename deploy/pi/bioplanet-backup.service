@@ -1,0 +1,10 @@
+[Unit]
+Description=Bio-Planet backup to GitHub
+Wants=network-online.target time-sync.target
+After=network-online.target time-sync.target apache2.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bioplanet-backup
+Nice=10
+IOSchedulingClass=idle
