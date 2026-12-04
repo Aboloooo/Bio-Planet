@@ -288,8 +288,7 @@
                         </div>
                         <p class="modal-hint" id="modalHint">Saisissez cet ID sur la balance ou à la caisse.</p>
                         <div class="modal-actions">
-                            <button id="copyIdBtn" class="btn btn--primary btn-icon-copy" type="button">Copier l'ID</button>
-                            <button id="addToTrackerBtn" class="btn btn--secondary btn-icon-calendar" type="button">Ajouter au suivi des dates</button>
+                            <button id="addToTrackerBtn" class="btn btn--primary btn-icon-calendar" type="button">Ajouter au suivi des dates</button>
                         </div>
                     </div>
                 </div>

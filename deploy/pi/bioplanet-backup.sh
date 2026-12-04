@@ -118,7 +118,15 @@ push_pending() {
   local n
   n=$(pending)
   [ "$n" -gt 0 ] || return 0
-  sync_down || { log "offline: $n backup(s) waiting on the Pi, will retry automatically"; return 1; }
+  # Right after a Wi-Fi connection the network can need a few seconds: keep trying for 45 s
+  local tries=0
+  until sync_down; do
+    tries=$((tries + 1))
+    if [ "$tries" -ge 9 ]; then
+      log "offline: $n backup(s) waiting on the Pi, will retry automatically"; return 1
+    fi
+    sleep 5
+  done
   n=$(pending)
   [ "$n" -gt 0 ] || return 0
   for attempt in 1 2 3; do

@@ -314,7 +314,6 @@ $(document).ready(function () {
               <div class="card-id-box">
                 <span class="card-id-label">ID</span>
                 <span class="card-id">${hasId ? product.id : t.noId}</span>
-                <button type="button" class="card-copy-btn" data-copy-id="${product.id}" aria-label="${t.copyIdLabel(product.id)}" ${hasId ? "" : "disabled"}></button>
               </div>
             </div>
           </div>`;
@@ -375,18 +374,6 @@ $(document).ready(function () {
     $("#searchInput").trigger("focus");
   }
 
-  function copyProductId(id) {
-    if (!id || id === "#") return;
-    const done = () => window.bpToast(translations[currentLang].idCopied(id));
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(id).then(done).catch(() => {
-        window.prompt(translations[currentLang].productId, id);
-      });
-    } else {
-      window.prompt(translations[currentLang].productId, id);
-    }
-  }
-
   function updateCategoryCounts() {
     $(".category-btn").each(function () {
       const cat = $(this).data("category");
@@ -436,11 +423,6 @@ $(document).ready(function () {
     });
 
     // Product card open handlers
-    $("#productGrid").on("click", ".card-copy-btn", function (e) {
-      e.stopPropagation();
-      copyProductId(String($(this).attr("data-copy-id")));
-    });
-
     $("#productGrid").on("click", ".product-card", function () {
       // attr() keeps the ID as a string; .data() would turn "80231" into a number and the lookup would fail.
       const id = String($(this).attr("data-id"));
@@ -460,11 +442,6 @@ $(document).ready(function () {
       if ($(e.target).hasClass("modal") || $(e.target).hasClass("close")) {
         closeProductModal();
       }
-    });
-
-    // Copy ID button
-    $("#copyIdBtn").on("click", function () {
-      copyProductId($("#modalId").text());
     });
 
     // Open the expiry tracker with this product already filled in.
@@ -556,7 +533,6 @@ $(document).ready(function () {
       "placeholder",
       translations[currentLang].searchPlaceholder,
     );
-    $("#copyIdBtn").text(translations[currentLang].copyId);
     $("#addToTrackerBtn").text(translations[currentLang].addToTracker);
     $("#modalIdLabel").text(translations[currentLang].idLabel);
     $("#modalHint").text(translations[currentLang].hint);
