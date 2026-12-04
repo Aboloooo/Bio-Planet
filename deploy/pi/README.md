@@ -35,9 +35,9 @@ Product photos (`products/`) are in the app repo, so they are not copied again.
 
 ## Boot screen
 From the moment the system starts, the screen shows the blue Bio-Planet loading screen
-(logo, moving bar, "Démarrage…"); boot messages go to a hidden console, so no text appears.
-When the browser opens it shows the same screen for **at least 5 seconds**, then fades into
-the app. The boot image is turned the same way as the kiosk and is prepared again
+(logo, moving bar, "Démarrage…"), with the bar moving from the start; boot messages go to a
+hidden console (tty3), so no text appears. When the browser opens it shows the same screen for
+**at least 6 seconds**, then fades into the app. The boot image is turned the same way as the kiosk and is prepared again
 automatically when the screen is turned around.
 - Change the minimum time: `MIN_LOADING_MS` in `kiosk.html`.
 - Only the first 3–5 s after power-on stay black: that is the Pi 4's own start-up.

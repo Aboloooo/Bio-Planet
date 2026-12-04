@@ -113,8 +113,8 @@
     .catch(function () {});
   window.addEventListener("resize", function () { state = clean({ rotation: state.rotation, size: state.scale }); apply(); });
 
-  // Loading screen: stays at least 5 s, and until the app has loaded (max 30 s)
-  var MIN_LOADING_MS = 5000;
+  // Loading screen: stays at least 6 s, and until the app has loaded (max 30 s)
+  var MIN_LOADING_MS = 6000;
   var shownAt = Date.now();
   var appLoaded = false;
   function hideLoading() {

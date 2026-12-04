@@ -5,9 +5,11 @@ After=local-fs.target systemd-udev-trigger.service
 Before=sysinit.target
 
 [Service]
-Type=oneshot
+# Draws the boot screen, then keeps its bar moving until the kiosk stops this
+# service (or 90 s at most)
+Type=simple
 ExecStart=/usr/local/bin/bioplanet-splash show
-TimeoutSec=15
+TimeoutStopSec=3
 
 [Install]
 WantedBy=sysinit.target

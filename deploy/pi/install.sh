@@ -198,7 +198,9 @@ Environment=XDG_SESSION_TYPE=wayland
 Environment=XCURSOR_PATH=$CURSOR_DIR
 Environment=XCURSOR_THEME=default
 Environment=XCURSOR_SIZE=24
-# Boot messages live on console 3: make sure console 1 (the kiosk's) is on screen
+# Stop the boot screen's moving bar, then make sure console 1 (the kiosk's) is on
+# screen: boot messages live on console 3
+ExecStartPre=+-/bin/systemctl stop bioplanet-splash.service
 ExecStartPre=+-$BIN_DIR/bioplanet-splash vt1
 ExecStart=/usr/bin/cage -s -- $BIN_DIR/bioplanet-kiosk
 Restart=always
@@ -250,6 +252,7 @@ fi
 # Boot screen: the blue loading screen, drawn as soon as the system starts
 mkdir -p /usr/local/share/bioplanet /var/lib/bioplanet
 install -m 644 "$APP_DIR/deploy/pi/splash.png" /usr/local/share/bioplanet/splash.png
+install -m 644 "$APP_DIR/deploy/pi/splash.json" /usr/local/share/bioplanet/splash.json
 install -m 755 "$APP_DIR/deploy/pi/bioplanet-splash.py" "$BIN_DIR/bioplanet-splash"
 for unit in bioplanet-splash.service bioplanet-splash-update.service bioplanet-splash-update.path; do
   install -m 644 "$APP_DIR/deploy/pi/$unit" /etc/systemd/system/
