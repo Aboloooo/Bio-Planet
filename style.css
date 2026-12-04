@@ -1608,3 +1608,6 @@ html.kiosk-no-pointer, html.kiosk-no-pointer * { cursor: none !important; }
 .btn--ghost { background: transparent; color: var(--blue-700); box-shadow: none; }
 .btn--ghost:active { background: var(--bg-subtle); }
 .btn:disabled { opacity: .4; pointer-events: none; }
+
+/* Search and categories hide cards instead of rebuilding them */
+.product-card[hidden], .no-results[hidden] { display: none !important; }

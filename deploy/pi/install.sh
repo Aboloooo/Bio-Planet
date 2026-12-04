@@ -94,10 +94,19 @@ cat > /etc/apache2/sites-available/bio-planet.conf <<EOF
     <DirectoryMatch "^$APP_DIR/(\.git|deploy)">
         Require all denied
     </DirectoryMatch>
+    # Photos and fonts rarely change: let the kiosk keep them in its cache
+    <IfModule mod_expires.c>
+        ExpiresActive On
+        ExpiresByType image/jpeg "access plus 30 days"
+        ExpiresByType image/png "access plus 30 days"
+        ExpiresByType image/webp "access plus 30 days"
+        ExpiresByType font/woff2 "access plus 1 year"
+    </IfModule>
     ErrorLog \${APACHE_LOG_DIR}/bio-planet-error.log
     CustomLog \${APACHE_LOG_DIR}/bio-planet-access.log combined
 </VirtualHost>
 EOF
+a2enmod -q expires >/dev/null 2>&1 || true
 a2dissite -q 000-default >/dev/null 2>&1 || true
 a2ensite -q bio-planet >/dev/null
 systemctl enable apache2 >/dev/null
@@ -152,6 +161,7 @@ exec $CHROMIUM_BIN \\
   --overscroll-history-navigation=0 --disable-pinch \\
   --password-store=basic --check-for-update-interval=31536000 \\
   --touch-events=enabled \\
+  --enable-gpu-rasterization --enable-zero-copy \\
   \$KIOSK_EXTRA_FLAGS
 EOF
 chmod 755 "$BIN_DIR/bioplanet-kiosk"
@@ -276,6 +286,10 @@ SRC="$APP_DIR/deploy/pi"
 install -m 755 "$SRC/bioplanet-backup.sh"  "$BIN_DIR/bioplanet-backup"
 install -m 755 "$SRC/bioplanet-restore.sh" "$BIN_DIR/bioplanet-restore"
 install -m 755 "$SRC/bioplanet-mode.sh"    "$BIN_DIR/bioplanet-mode"
+
+# Small copies of the product photos (the full photos are too heavy for smooth scrolling)
+install -m 755 "$SRC/bioplanet-thumbs.py" "$BIN_DIR/bioplanet-thumbs"
+"$BIN_DIR/bioplanet-thumbs" "$APP_DIR" || warn "Small photo copies not made; the app uses the full photos"
 
 # Wi-Fi from the kiosk screen: the web server may run this one helper as root
 # (it accepts only status / scan / connect / disconnect and checks its input)

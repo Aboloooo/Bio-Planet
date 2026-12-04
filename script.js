@@ -21,6 +21,16 @@ window.bpToast = (function () {
   };
 })();
 
+// Product photos use small copies (products/thumbs, products/medium) made on the Pi.
+// If a small copy is missing, fall back to the original photo once.
+document.addEventListener("error", (event) => {
+  const img = event.target;
+  if (img && img.tagName === "IMG" && img.dataset.full && !img.dataset.fellBack) {
+    img.dataset.fellBack = "1";
+    img.src = img.dataset.full;
+  }
+}, true);
+
 // Search bar: slide away when scrolling down, come back when scrolling up.
 (function () {
   let lastY = window.scrollY;
@@ -31,14 +41,30 @@ window.bpToast = (function () {
     const sw = document.querySelector(".app-switcher");
     if (sw) document.documentElement.style.setProperty("--switcher-h", `${sw.offsetHeight}px`);
   };
+  // Measured once (and on resize), not on every scroll frame: reading sizes while
+  // scrolling forces the browser to redo the page layout, which stutters on a Pi.
+  let headerH = 76;
+  let switcherTop = null;
+  let lastSwitcherH = null;
+  const measure = () => {
+    headerH = document.querySelector(".shop-header")?.offsetHeight || 76;
+    const sw = document.querySelector(".app-switcher");
+    if (sw && !sw.classList.contains("is-stuck")) switcherTop = sw.getBoundingClientRect().top + window.scrollY;
+  };
+  const setSwitcherH = (sw) => {
+    const h = sw.offsetHeight;
+    if (h !== lastSwitcherH) { lastSwitcherH = h; document.documentElement.style.setProperty("--switcher-h", `${h}px`); }
+  };
   const update = () => {
     ticking = false;
     const sw = document.querySelector(".app-switcher");
     if (sw) {
-      const headerH = document.querySelector(".shop-header")?.offsetHeight || 76;
-      const stuck = window.scrollY > 4 && sw.getBoundingClientRect().top <= headerH + 1;
-      sw.classList.toggle("is-stuck", stuck);
-      document.documentElement.style.setProperty("--switcher-h", `${sw.offsetHeight}px`);
+      if (switcherTop === null) measure();
+      const stuck = window.scrollY > 4 && window.scrollY + headerH + 1 >= switcherTop;
+      if (stuck !== sw.classList.contains("is-stuck")) {
+        sw.classList.toggle("is-stuck", stuck);
+        setSwitcherH(sw); // only when the bar changes, not on every frame
+      }
     }
     const bar = document.querySelector(".search-container");
     const finder = document.getElementById("finderPanel");
@@ -52,7 +78,7 @@ window.bpToast = (function () {
   window.addEventListener("scroll", () => {
     if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
   }, { passive: true });
-  window.addEventListener("resize", setHeaderHeight);
+  window.addEventListener("resize", () => { setHeaderHeight(); switcherTop = null; });
   document.addEventListener("DOMContentLoaded", setHeaderHeight);
   // Typing in the search should always keep it visible.
   document.addEventListener("focusin", (e) => {
@@ -270,49 +296,19 @@ $(document).ready(function () {
       .trim();
   }
 
-  function displayProducts(filter = "") {
-    const grid = $("#productGrid");
-    grid.empty();
+  // All cards are built once (and again only when the language or the product list
+  // changes). Search and categories just hide / show them: much lighter on the Pi
+  // than rebuilding 150+ cards and their photos on every key press.
+  let builtFor = null;
+  let cardNodes = [];
 
-    let filtered = products;
-    const normalizedFilter = normalizeForSearch(filter);
-
-    // Apply category filter
-    if (currentCategory !== "all") {
-      filtered = filtered.filter((p) => p.category === currentCategory);
-    }
-
-    // Apply search filter
-    if (normalizedFilter) {
-      filtered = filtered.filter(
-        (p) =>
-          p.searchName.includes(normalizedFilter) ||
-          p.searchId.includes(normalizedFilter),
-      );
-    }
-
-    // Update count
-    $("#productCount").text(
-      `${filtered.length} ${translations[currentLang].productsFound}`,
-    );
-
-    // Display products
-    if (filtered.length === 0) {
-      $("#missingNoteSection").prop("hidden", false);
-      grid.html(
-        `<div class="no-results"><strong>${translations[currentLang].noResults}</strong><span>${translations[currentLang].noResultsHelp}</span></div>`,
-      );
-      return;
-    }
-
-    $("#missingNoteSection").prop("hidden", true);
-
-    filtered.forEach((product) => {
-      const t = translations[currentLang];
+  function buildAllCards(grid) {
+    const t = translations[currentLang];
+    const cards = products.map((product, index) => {
       const hasId = product.id && product.id !== "#";
-      const card = `
-          <div class="product-card" data-id="${product.id}" role="button" tabindex="0" aria-label="${product.displayName}, ID ${hasId ? product.id : t.noId}">
-            <img src="products/${product.image}" alt="${product.displayName}" class="product-image" loading="lazy" decoding="async" width="320" height="240">
+      return `
+          <div class="product-card" data-index="${index}" data-id="${product.id}" role="button" tabindex="0" aria-label="${product.displayName}, ID ${hasId ? product.id : t.noId}">
+            <img src="products/thumbs/${product.image}" data-full="products/${product.image}" alt="${product.displayName}" class="product-image" loading="lazy" decoding="async" width="320" height="240">
             <div class="product-info">
               <div class="product-name">${product.displayName}</div>
               <div class="card-id-box">
@@ -321,10 +317,37 @@ $(document).ready(function () {
                 <button type="button" class="card-copy-btn" data-copy-id="${product.id}" aria-label="${t.copyIdLabel(product.id)}" ${hasId ? "" : "disabled"}></button>
               </div>
             </div>
-          </div>
-            `;
-      grid.append(card);
+          </div>`;
     });
+    grid.html(cards.join("") + '<div class="no-results" hidden></div>');
+    cardNodes = grid.children(".product-card").toArray();
+    builtFor = { lang: currentLang, list: products };
+  }
+
+  function displayProducts(filter = "") {
+    const grid = $("#productGrid");
+    if (!builtFor || builtFor.lang !== currentLang || builtFor.list !== products) buildAllCards(grid);
+
+    const normalizedFilter = normalizeForSearch(filter);
+    let shown = 0;
+    products.forEach((p, index) => {
+      const visible =
+        (currentCategory === "all" || p.category === currentCategory) &&
+        (!normalizedFilter || p.searchName.includes(normalizedFilter) || p.searchId.includes(normalizedFilter));
+      if (cardNodes[index].hidden === visible) cardNodes[index].hidden = !visible; // touch only what changes
+      if (visible) shown += 1;
+    });
+
+    // Update count
+    $("#productCount").text(`${shown} ${translations[currentLang].productsFound}`);
+
+    // Nothing found: message + "missing product" note
+    const empty = grid.children(".no-results")[0];
+    $("#missingNoteSection").prop("hidden", shown !== 0);
+    if (shown === 0) {
+      empty.innerHTML = `<strong>${translations[currentLang].noResults}</strong><span>${translations[currentLang].noResultsHelp}</span>`;
+    }
+    empty.hidden = shown !== 0;
   }
 
   function showProductModal(productId) {
@@ -332,7 +355,8 @@ $(document).ready(function () {
     if (!product) return;
 
     $("#modalImage")
-      .attr("src", `products/${product.image}`)
+      .attr("data-full", `products/${product.image}`)
+      .attr("src", `products/medium/${product.image}`)
       .attr("alt", product.displayName);
     $("#modalName").text(product.displayName);
     $("#modalId").text(product.id);
@@ -2695,7 +2719,9 @@ $(document).ready(function () {
       if (!wifiPasswordView.hidden) renderPassword(false); else renderWifiPanel();
     }, 0)));
     refreshWifi();
-    setInterval(refreshWifi, 15000);
+    // Each check starts a small helper on the Pi: every 60 s normally, every 5 s with the panel open
+    setInterval(() => { if (wifiOverlay.hidden) refreshWifi(); }, 60000);
+    setInterval(() => { if (!wifiOverlay.hidden && !wifiBusy) refreshWifi(); }, 5000);
   })();
 
   const rowFragment = document.createDocumentFragment();

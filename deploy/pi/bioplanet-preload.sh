@@ -23,6 +23,7 @@ files+=(/usr/bin/cage)
 add_dir /var/www/bio-planet/vendor
 add_dir /var/www/bio-planet/fonts
 add_dir /var/www/bio-planet/Images
+add_dir /var/www/bio-planet/products/thumbs
 for f in /var/www/bio-planet/*.php /var/www/bio-planet/*.html /var/www/bio-planet/*.css \
          /var/www/bio-planet/*.js /var/www/bio-planet/data.json; do
   [ -f "$f" ] && files+=("$f")
