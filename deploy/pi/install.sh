@@ -141,9 +141,6 @@ up=\$(cut -d. -f1 /proc/uptime)
 sed -i 's/"exited_cleanly":false/"exited_cleanly":true/; s/"exit_type":"[^"]*"/"exit_type":"Normal"/' \
   "\$PROFILE/Default/Preferences" 2>/dev/null || true
 
-# The browser keeps the normal pointer images (shown only when a real mouse moves)
-unset XCURSOR_PATH XCURSOR_THEME
-
 exec $CHROMIUM_BIN \\
   --kiosk "\$KIOSK_URL" \\
   --ozone-platform=wayland \\
@@ -157,8 +154,8 @@ exec $CHROMIUM_BIN \\
 EOF
 chmod 755 "$BIN_DIR/bioplanet-kiosk"
 
-# Invisible pointer for the kiosk: the screen system draws its own pointer, which a
-# touchscreen never moves, so give it a transparent cursor theme
+# Invisible pointer for the kiosk, for the screen system and the browser alike
+# (many touchscreens also report as a mouse). The desktop mode keeps its own pointer.
 CURSOR_DIR=/usr/local/share/bioplanet-cursors
 python3 - "$CURSOR_DIR/default/cursors" <<'CURSORS'
 import os, struct, sys

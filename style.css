@@ -1516,7 +1516,7 @@
 .scale-value { display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--border-strong); border-radius: var(--radius-lg); font-family: var(--font-heading); font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-primary); }
 .scale-reset { width: 100%; justify-content: center; }
 
-/* Kiosk: no mouse pointer on the touchscreen (it comes back when a real mouse moves) */
+/* Kiosk: no mouse pointer, ever */
 html.kiosk-no-pointer, html.kiosk-no-pointer * { cursor: none !important; }
 
 /* Power indicator (kiosk header) */

@@ -102,7 +102,7 @@ def build_frames(canvas, k, ox, oy, r, w, h, bpp):
     tx, ty, tw, th = (ox + bx * k - x0) * S, (oy + by * k - y0) * S, bw * k * S, bh * k * S
     seg = tw * info.get("segment", 0.38)
     period = info.get("period", 1.3)
-    fps = 25
+    fps = 60  # the screen's own refresh rate
     count = max(1, int(round(period * fps)))
     frames = []
     for i in range(count):
@@ -137,22 +137,45 @@ def animate(limit=90):
             data = f.read()
     except (OSError, ValueError):
         return
+    import mmap
+
     stride = fb_info()[3]
     px = h["bpp"] // 8
     row = h["w"] * px
     size = row * h["h"]
-    frames = [data[i * size:(i + 1) * size] for i in range(h["count"])]
-    fd = os.open(DEV, os.O_WRONLY)
-    end = time.monotonic() + limit
-    delay = 1.0 / h["fps"]
-    i = 0
+    count, fps = h["count"], h["fps"]
+    frames = [data[i * size:(i + 1) * size] for i in range(count)]
+    # where each row of the bar area starts in screen memory
+    offsets = [(h["y"] + y) * stride + h["x"] * px for y in range(h["h"])]
+    fd = os.open(DEV, os.O_RDWR)
     try:
-        while time.monotonic() < end:
-            frame = frames[i % len(frames)]
-            for y in range(h["h"]):
-                os.pwrite(fd, frame[y * row:(y + 1) * row], (h["y"] + y) * stride + h["x"] * px)
-            i += 1
-            time.sleep(delay)
+        length = offsets[-1] + row
+        try:
+            fb = mmap.mmap(fd, length, mmap.MAP_SHARED, mmap.PROT_WRITE | mmap.PROT_READ)
+        except (OSError, ValueError):
+            fb = None  # fall back to plain writes
+        start = time.monotonic()
+        end = start + limit
+        last = -1
+        while True:
+            now = time.monotonic()
+            if now >= end:
+                break
+            # pick the frame from the clock: steady speed even when the Pi is busy booting
+            i = int((now - start) * fps) % count
+            if i != last:
+                frame = frames[i]
+                for y, off in enumerate(offsets):
+                    chunk = frame[y * row:(y + 1) * row]
+                    if fb is not None:
+                        fb[off:off + row] = chunk
+                    else:
+                        os.pwrite(fd, chunk, off)
+                last = i
+            next_tick = start + (int((now - start) * fps) + 1) / fps
+            time.sleep(max(0.0, next_tick - time.monotonic()))
+        if fb is not None:
+            fb.close()
     finally:
         os.close(fd)
 

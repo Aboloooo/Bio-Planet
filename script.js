@@ -2036,28 +2036,8 @@ $(document).ready(function () {
     if (!display || !controls) return;
     controls.hidden = false;
 
-    // Touchscreen: hide the mouse pointer; show it again only if a real mouse moves
-    const root = document.documentElement;
-    root.classList.add("kiosk-no-pointer");
-    let lastMouse = null;
-    document.addEventListener("pointermove", (event) => {
-      if (event.pointerType !== "mouse") return;
-      // Ignore the browser's own "mouse moved" events after scrolling: needs real movement
-      const moved = lastMouse && Math.hypot(event.screenX - lastMouse.x, event.screenY - lastMouse.y) > 4;
-      lastMouse = { x: event.screenX, y: event.screenY };
-      if (moved) root.classList.remove("kiosk-no-pointer");
-    }, { passive: true });
-    document.addEventListener("pointerdown", (event) => {
-      if (event.pointerType === "touch") root.classList.add("kiosk-no-pointer");
-    }, { passive: true });
-
-    const rotateButton = document.getElementById("rotateScreenBtn");
-    const scaleButton = document.getElementById("scaleScreenBtn");
-    const overlay = document.getElementById("scaleOverlay");
-    const value = document.getElementById("scaleValue");
-    const down = document.getElementById("scaleDown");
-    const up = document.getElementById("scaleUp");
-    const STEP = 0.1;
+    // Kiosk: never show a mouse pointer (the desktop mode keeps a normal one)
+    document.documentElement.classList.add("kiosk-no-pointer");
 
     function label() {
       rotateButton.setAttribute("aria-label", translate("rotateScreen"));
