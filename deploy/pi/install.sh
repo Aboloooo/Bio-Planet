@@ -198,6 +198,8 @@ Environment=XDG_SESSION_TYPE=wayland
 Environment=XCURSOR_PATH=$CURSOR_DIR
 Environment=XCURSOR_THEME=default
 Environment=XCURSOR_SIZE=24
+# Boot messages live on console 3: make sure console 1 (the kiosk's) is on screen
+ExecStartPre=+-$BIN_DIR/bioplanet-splash vt1
 ExecStart=/usr/bin/cage -s -- $BIN_DIR/bioplanet-kiosk
 Restart=always
 RestartSec=2

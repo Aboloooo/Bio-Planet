@@ -2,7 +2,11 @@
 """Bio-Planet boot screen.
 
     bioplanet-splash build   prepare the image for this screen (size, colour format, rotation)
-    bioplanet-splash show    draw it on the screen (run very early at boot)
+    bioplanet-splash show    bring console 1 to the front and draw the image (very early at boot)
+    bioplanet-splash vt1     bring console 1 to the front (the kiosk runs there)
+
+Boot messages go to console 3 (console=tty3) so they stay hidden; console 1 must be
+the one on screen, for this image and for the kiosk.
 
 The image (splash.png, the blue loading screen) is turned the same way as the kiosk
 (storage/display.json) so it is never shown sideways, and centred on the logo blue.
@@ -99,7 +103,24 @@ def build():
     print("splash ready: %dx%d, %d bit, rotation %d" % (w, h, bpp, r))
 
 
+def vt1():
+    """Make console 1 the one shown on screen (VT_ACTIVATE + VT_WAITACTIVE)."""
+    import fcntl
+    try:
+        fd = os.open("/dev/tty0", os.O_RDWR | os.O_NOCTTY)
+    except OSError:
+        return
+    try:
+        fcntl.ioctl(fd, 0x5606, 1)
+        fcntl.ioctl(fd, 0x5607, 1)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
+
+
 def show():
+    vt1()
     for _ in range(100):  # the screen driver can take a moment to appear
         if os.path.exists(DEV) and os.path.exists(os.path.join(FB, "virtual_size")):
             break
@@ -129,5 +150,7 @@ if __name__ == "__main__":
         build()
     elif cmd == "show":
         show()
+    elif cmd == "vt1":
+        vt1()
     else:
-        sys.exit("usage: bioplanet-splash build|show")
+        sys.exit("usage: bioplanet-splash build|show|vt1")
