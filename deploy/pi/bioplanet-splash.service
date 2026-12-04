@@ -1,0 +1,13 @@
+[Unit]
+Description=Bio-Planet boot screen
+DefaultDependencies=no
+After=local-fs.target systemd-udev-trigger.service
+Before=sysinit.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bioplanet-splash show
+TimeoutSec=15
+
+[Install]
+WantedBy=sysinit.target

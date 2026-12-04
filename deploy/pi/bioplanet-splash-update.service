@@ -1,0 +1,6 @@
+[Unit]
+Description=Rebuild the Bio-Planet boot screen
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bioplanet-splash build

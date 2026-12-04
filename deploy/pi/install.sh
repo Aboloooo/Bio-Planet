@@ -37,7 +37,7 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
 apt-get install -y --no-install-recommends \
   apache2 php libapache2-mod-php git curl ca-certificates openssh-client python3 \
-  cage fonts-dejavu-core
+  cage fonts-dejavu-core python3-pil
 # Chromium package is "chromium" on Trixie, "chromium-browser" on Bookworm
 if apt-cache show chromium >/dev/null 2>&1 && ! apt-cache show chromium-browser >/dev/null 2>&1; then
   apt-get install -y --no-install-recommends chromium
@@ -226,9 +226,17 @@ if [ -f "$CMDLINE" ]; then
   cp -n "$CMDLINE" "$CMDLINE.bioplanet.bak"
   line=$(tr -d '\n' < "$CMDLINE")
   line=$(echo "$line" | sed 's/ splash//g; s/ plymouth\.ignore-serial-consoles//g')
-  for opt in quiet loglevel=3 consoleblank=0 logo.nologo vt.global_cursor_default=0; do
+  # Boot messages go to a hidden console (tty3): nothing but the boot screen is shown
+  line=$(echo "$line" | sed -E 's/(^| )console=tty1( |$)/\1console=tty3\2/')
+  for opt in quiet loglevel=3 consoleblank=0 logo.nologo vt.global_cursor_default=0 \
+             systemd.show_status=false rd.udev.log_level=3 udev.log_level=3; do
     key=${opt%%=*}
-    echo "$line" | grep -qw -- "$key" && line=$(echo "$line" | sed -E "s/(^| )$key(=[^ ]*)?/\1$opt/") || line="$line $opt"
+    k=$(printf '%s' "$key" | sed 's/\./\\./g')
+    if echo "$line" | grep -qE "(^| )$k(=[^ ]*)?( |$)"; then
+      line=$(echo "$line" | sed -E "s/(^| )$k(=[^ ]*)?( |$)/\1$opt\3/")
+    else
+      line="$line $opt"
+    fi
   done
   echo "$line" > "$CMDLINE"
 fi
@@ -237,6 +245,17 @@ if [ -f "$CONFIG" ] && ! grep -q "# bioplanet-kiosk" "$CONFIG"; then
   cp -n "$CONFIG" "$CONFIG.bioplanet.bak"
   printf '\n[all]\n# bioplanet-kiosk\ndisable_splash=1\nboot_delay=0\n' >> "$CONFIG"
 fi
+# Boot screen: the blue loading screen, drawn as soon as the system starts
+mkdir -p /usr/local/share/bioplanet /var/lib/bioplanet
+install -m 644 "$APP_DIR/deploy/pi/splash.png" /usr/local/share/bioplanet/splash.png
+install -m 755 "$APP_DIR/deploy/pi/bioplanet-splash.py" "$BIN_DIR/bioplanet-splash"
+for unit in bioplanet-splash.service bioplanet-splash-update.service bioplanet-splash-update.path; do
+  install -m 644 "$APP_DIR/deploy/pi/$unit" /etc/systemd/system/
+done
+systemctl daemon-reload
+systemctl enable bioplanet-splash.service bioplanet-splash-update.path >/dev/null
+"$BIN_DIR/bioplanet-splash" build || warn "Boot screen not prepared yet (it will be at the next boot)"
+
 # Nothing at boot should wait for the network (backups and NTP catch up later)
 for unit in NetworkManager-wait-online.service systemd-networkd-wait-online.service \
             plymouth-quit-wait.service ModemManager.service cups.service cups-browsed.service \

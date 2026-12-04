@@ -1,0 +1,8 @@
+[Unit]
+Description=Rebuild the boot screen when the kiosk is turned around
+
+[Path]
+PathChanged=/var/www/bio-planet/storage/display.json
+
+[Install]
+WantedBy=multi-user.target
