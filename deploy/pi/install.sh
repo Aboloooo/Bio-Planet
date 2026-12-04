@@ -112,15 +112,17 @@ mkdir -p "$CONF_DIR"
 [ -f "$CONF_DIR/kiosk.conf" ] || cat > "$CONF_DIR/kiosk.conf" <<'EOF'
 # Bio-Planet kiosk settings — edit, then: sudo systemctl restart bioplanet-kiosk
 KIOSK_URL="http://localhost/kiosk.html"
-# Open the app this many seconds after the kernel started (or as soon as the
-# web server answers, if that is later).
-KIOSK_START_AT=6
+# Earliest start, in seconds after the kernel started (0 = as soon as ready;
+# the boot screen is shown until then)
+KIOSK_START_AT=0
 # Extra Chromium flags, e.g. "--force-device-scale-factor=1"
 KIOSK_EXTRA_FLAGS=""
 EOF
 
 # kiosk.html adds the rotate / scale buttons around the app (older installs used "/")
 sed -i 's|^KIOSK_URL="http://localhost/"$|KIOSK_URL="http://localhost/kiosk.html"|' "$CONF_DIR/kiosk.conf"
+# The boot screen now covers the start: no fixed 6 s wait any more (older installs)
+sed -i 's|^KIOSK_START_AT=6$|KIOSK_START_AT=0|' "$CONF_DIR/kiosk.conf"
 
 cat > "$BIN_DIR/bioplanet-kiosk" <<EOF
 #!/usr/bin/env bash
@@ -175,8 +177,8 @@ CURSORS
 cat > /etc/systemd/system/bioplanet-kiosk.service <<EOF
 [Unit]
 Description=Bio-Planet kiosk (Chromium in cage)
-After=systemd-user-sessions.service plymouth-quit-wait.service apache2.service
-Wants=apache2.service
+After=systemd-user-sessions.service plymouth-quit-wait.service apache2.service bioplanet-preload.service
+Wants=apache2.service bioplanet-preload.service
 Conflicts=getty@tty1.service
 After=getty@tty1.service
 
@@ -251,11 +253,13 @@ mkdir -p /usr/local/share/bioplanet /var/lib/bioplanet
 install -m 644 "$APP_DIR/deploy/pi/splash.png" /usr/local/share/bioplanet/splash.png
 install -m 644 "$APP_DIR/deploy/pi/splash.json" /usr/local/share/bioplanet/splash.json
 install -m 755 "$APP_DIR/deploy/pi/bioplanet-splash.py" "$BIN_DIR/bioplanet-splash"
-for unit in bioplanet-splash.service bioplanet-splash-update.service bioplanet-splash-update.path; do
+install -m 755 "$APP_DIR/deploy/pi/bioplanet-preload.sh" "$BIN_DIR/bioplanet-preload"
+for unit in bioplanet-splash.service bioplanet-splash-update.service bioplanet-splash-update.path \
+            bioplanet-preload.service; do
   install -m 644 "$APP_DIR/deploy/pi/$unit" /etc/systemd/system/
 done
 systemctl daemon-reload
-systemctl enable bioplanet-splash.service bioplanet-splash-update.path >/dev/null
+systemctl enable bioplanet-splash.service bioplanet-splash-update.path bioplanet-preload.service >/dev/null
 "$BIN_DIR/bioplanet-splash" build || warn "Boot screen not prepared yet (it will be at the next boot)"
 
 # Nothing at boot should wait for the network (backups and NTP catch up later)

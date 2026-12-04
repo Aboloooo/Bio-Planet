@@ -1,0 +1,13 @@
+[Unit]
+Description=Bio-Planet: load the kiosk into memory while the boot screen is shown
+DefaultDependencies=no
+After=local-fs.target
+Before=bioplanet-kiosk.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bioplanet-preload
+TimeoutSec=60
+
+[Install]
+WantedBy=multi-user.target

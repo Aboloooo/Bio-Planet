@@ -16,7 +16,7 @@ If the backup repo already holds a snapshot, the installer offers to restore it.
 | | |
 |---|---|
 | App | `/var/www/bio-planet`, served by Apache + PHP on port 80 |
-| Kiosk | Chromium full screen in `cage` (no desktop), opens 6 s after the kernel starts or as soon as Apache answers. Restarts itself if it crashes. Settings: `/etc/bioplanet/kiosk.conf` |
+| Kiosk | Chromium full screen in `cage` (no desktop), opens as soon as the system is ready (the boot screen covers the start). Restarts itself if it crashes. Settings: `/etc/bioplanet/kiosk.conf` |
 | Backup | Every night at **00:00** (or right after boot if the Pi was off) → `snapshots/YYYY-MM-DD/` in the backup repo |
 | No internet | The snapshot is still taken and kept on the Pi (`/var/lib/bioplanet-backup`); it is pushed automatically within 15 min of the connection coming back |
 | Retention | Snapshots older than **14 days** are deleted, but the **7 newest are always kept** (e.g. after a long power-off). Deleted ones stay in the Git history. Settings: `KEEP_DAYS` / `KEEP_MIN` in `/etc/bioplanet/backup.conf` |
@@ -39,6 +39,8 @@ From the moment the system starts, the screen shows the blue Bio-Planet loading 
 hidden console (tty3), so no text appears. When the browser opens it shows the same screen for
 **at least 6 seconds**, then fades into the app. The boot image is turned the same way as the kiosk and is prepared again
 automatically when the screen is turned around.
+- While it is shown, the browser and the app are read into memory (`bioplanet-preload`), so
+  the kiosk opens quickly; the loading screen stays until the app has fully loaded.
 - Change the minimum time: `MIN_LOADING_MS` in `kiosk.html`.
 - Only the first 3–5 s after power-on stay black: that is the Pi 4's own start-up.
 
