@@ -1212,7 +1212,7 @@
   .shop-subtitle { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-secondary); margin: 0; opacity: 1; }
   /* App switcher: full-width bar between header and content (owner request: more noticeable) */
   .app-switcher { display: flex; gap: 6px; margin: 20px 32px 0; padding: 6px; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-xl); box-shadow: var(--shadow-raised); width: auto;
-    position: sticky; top: var(--header-h, 76px); z-index: 45;
+    position: sticky; top: calc(var(--header-h, 76px) + var(--banner-h, 0px)); z-index: 45;
     transition: margin 240ms ease, padding 240ms ease, border-radius 240ms ease, box-shadow 240ms ease; }
   /* Scrolled: sticks right under the header and spreads to full width (more padding, square edges).
      Back at the top: returns to the floating bar. */
@@ -1242,7 +1242,7 @@
   .search-container::before { content: ""; width: 26px; height: 26px; flex: none; background: var(--blue-700); -webkit-mask: var(--i-search) center / contain no-repeat; mask: var(--i-search) center / contain no-repeat; }
   /* Search bar hides on scroll down, returns on scroll up (owner request).
      Leaving: 320ms ease-in, upward. Coming back: 200ms ease-out, a bit faster. */
-  .search-container { position: sticky; top: calc(var(--header-h, 76px) + var(--switcher-h, 70px) + 10px); z-index: 40; transition: transform 200ms ease-out, opacity 200ms ease-out; will-change: transform; }
+  .search-container { position: sticky; top: calc(var(--header-h, 76px) + var(--banner-h, 0px) + var(--switcher-h, 70px) + 10px); z-index: 40; transition: transform 200ms ease-out, opacity 200ms ease-out; will-change: transform; }
   .search-container.is-hidden { transform: translateY(calc(-100% - var(--header-h, 76px) - var(--switcher-h, 70px) - 20px)); opacity: 0; pointer-events: none; transition: transform 320ms ease-in, opacity 320ms ease-in; }
   .search-container:focus-within { border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(0, 108, 180, 0.18); }
   #searchInput { flex: 1; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; box-shadow: none; font-family: var(--font-body); font-size: 18px; font-weight: 500; color: var(--text-primary); }
@@ -1614,3 +1614,26 @@ html.kiosk-no-pointer, html.kiosk-no-pointer * { cursor: none !important; }
 
 /* A hidden header button must really disappear (display-btn sets its own display) */
 .display-btn[hidden] { display: none !important; }
+
+/* ── Wi-Fi reminder banner + backup progress ── */
+.wifi-btn.wifi--on { background: var(--warning-bg); border-color: transparent; color: var(--warning); }
+.wifi-banner { position: sticky; top: var(--header-h, 76px); z-index: 46; margin: 12px 32px 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 12px 18px; border-radius: var(--radius-lg); }
+.wifi-banner[hidden] { display: none; }
+.wifi-banner--warn { background: var(--warning-bg); color: var(--warning); }
+.wifi-banner--info { background: var(--blue-50); color: var(--blue-700); }
+.wifi-banner--ok { background: var(--success-bg); color: var(--success); }
+.wifi-banner--error { background: var(--danger-bg); color: var(--danger); }
+.wifi-banner-row { display: flex; align-items: center; gap: 14px; }
+.wifi-banner-row > svg { flex: none; }
+.wifi-banner-text { flex: 1; min-width: 0; }
+.wifi-banner-title { font-size: 16px; line-height: 22px; font-weight: 800; color: var(--text-primary); overflow-wrap: anywhere; }
+.wifi-banner-msg { font-size: 14px; line-height: 20px; font-weight: 600; }
+.wifi-banner--info .wifi-banner-msg { color: var(--text-secondary); }
+.wifi-banner-percent { font-family: var(--font-heading); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--blue-700); }
+.wifi-banner-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.wifi-banner-track { position: relative; height: 8px; border-radius: 4px; background: var(--blue-100); overflow: hidden; }
+.wifi-banner-fill { position: relative; height: 100%; width: 0; border-radius: 4px; background: var(--blue-700); transition: width 600ms ease-out; overflow: hidden; }
+.wifi-banner-fill::after { content: ""; position: absolute; inset: 0; width: 120px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0)); animation: bpShine 1.2s linear infinite; }
+@keyframes bpShine { from { transform: translateX(-120px); } to { transform: translateX(1200px); } }
+@media (prefers-reduced-motion: reduce) { .wifi-banner-fill::after { animation: none; display: none; } }
+@media (max-width: 767px) { .wifi-banner { margin: 12px 16px 0; } .wifi-banner-row { flex-wrap: wrap; } }

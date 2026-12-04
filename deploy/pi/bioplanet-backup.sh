@@ -30,6 +30,15 @@ REMOTE="${BACKUP_REMOTE/github.com/$SSH_HOST_ALIAS}"
 export GIT_SSH_COMMAND="ssh -F /root/.ssh/config -o ConnectTimeout=10"
 
 log() { echo "[bioplanet-backup] $*"; }
+
+# Progress for the kiosk banner (read by kiosk_status.php and the Wi-Fi guard)
+STATUS_DIR="${BIOPLANET_RUN_DIR:-/run/bioplanet}"
+bstatus() { # state percent pending
+  mkdir -p "$STATUS_DIR" 2>/dev/null || return 0
+  printf '{"state":"%s","percent":%s,"pending":%s,"at":%s}\n' "$1" "$2" "${3:-0}" "$(date +%s)" > "$STATUS_DIR/backup-status.json.tmp" 2>/dev/null \
+    && chmod 644 "$STATUS_DIR/backup-status.json.tmp" && mv "$STATUS_DIR/backup-status.json.tmp" "$STATUS_DIR/backup-status.json"
+  return 0
+}
 die() { echo "[bioplanet-backup] ERROR: $*" >&2; exit 1; }
 
 [ "$(id -u)" -eq 0 ] || die "run with sudo"
@@ -114,29 +123,47 @@ pending() {
   fi
 }
 
+push_with_progress() { # pending-count; shows 40..95 % while git writes
+  local n=$1
+  timeout 120 git -C "$BACKUP_REPO_DIR" push --progress origin "HEAD:$BACKUP_BRANCH" 2>&1 \
+    | tr '\r' '\n' | while IFS= read -r line; do
+        p=$(printf '%s' "$line" | grep -o '[0-9]\{1,3\}%' | head -1 | tr -d '%')
+        [ -n "$p" ] || continue
+        case "$line" in
+          *"Compressing objects"*) bstatus sending $((20 + p / 5)) "$n" ;;
+          *"Writing objects"*)     bstatus sending $((40 + p * 55 / 100)) "$n" ;;
+        esac
+      done
+}
+
 push_pending() {
   local n
   n=$(pending)
   [ "$n" -gt 0 ] || return 0
+  bstatus sending 5 "$n"
   # Right after a Wi-Fi connection the network can need a few seconds: keep trying for 45 s
   local tries=0
   until sync_down; do
     tries=$((tries + 1))
     if [ "$tries" -ge 9 ]; then
+      bstatus failed 0 "$n"
       log "offline: $n backup(s) waiting on the Pi, will retry automatically"; return 1
     fi
     sleep 5
   done
   n=$(pending)
   [ "$n" -gt 0 ] || return 0
+  bstatus sending 15 "$n"
   for attempt in 1 2 3; do
-    if timeout 120 git -C "$BACKUP_REPO_DIR" push -q origin "HEAD:$BACKUP_BRANCH" 2>/dev/null; then
+    if push_with_progress "$n"; then
       git_b fetch -q origin "$BACKUP_BRANCH" 2>/dev/null || true
+      bstatus sent 100 "$n"
       log "pushed $n backup(s) to GitHub"; return 0
     fi
     sleep $((attempt * 10))
     sync_down || true
   done
+  bstatus failed 0 "$n"
   log "push failed: $n backup(s) waiting on the Pi, will retry automatically"; return 1
 }
 

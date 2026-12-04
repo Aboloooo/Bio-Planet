@@ -53,6 +53,9 @@
 
 
 
+        <!-- Wi-Fi reminder + backup progress (kiosk only, shown while connected) -->
+        <div id="wifiBanner" class="wifi-banner" role="status" aria-live="polite" hidden></div>
+
         <nav class="app-switcher" role="tablist" aria-label="Choose app">
             <button id="finderTab" class="app-tab active" type="button" role="tab" aria-selected="true" aria-controls="finderPanel">
                 <span aria-hidden="true">🔍</span><span id="finderTabLabel">Product Finder</span>

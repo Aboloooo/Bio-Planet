@@ -297,6 +297,18 @@ install -m 755 "$SRC/bioplanet-mode.sh"    "$BIN_DIR/bioplanet-mode"
 install -m 755 "$SRC/bioplanet-thumbs.py" "$BIN_DIR/bioplanet-thumbs"
 "$BIN_DIR/bioplanet-thumbs" "$APP_DIR" || warn "Small photo copies not made; the app uses the full photos"
 
+# Live state shared between the backup, the Wi-Fi guard and the kiosk banner
+install -m 644 "$SRC/bioplanet-tmpfiles.conf" /etc/tmpfiles.d/bioplanet.conf
+systemd-tmpfiles --create /etc/tmpfiles.d/bioplanet.conf
+
+# Wi-Fi guard: automatic disconnection rules (5 min after sending, 15 min max,
+# never while sending or during SSH, off after a restart)
+install -m 755 "$SRC/bioplanet-wifi-guard.py" "$BIN_DIR/bioplanet-wifi-guard"
+install -m 644 "$SRC/bioplanet-wifi-guard.service" /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable bioplanet-wifi-guard.service >/dev/null
+systemctl restart bioplanet-wifi-guard.service
+
 # Wi-Fi from the kiosk screen: the web server may run this one helper as root
 # (it accepts only status / scan / connect / disconnect and checks its input)
 install -m 755 "$SRC/bioplanet-wifi.py" "$BIN_DIR/bioplanet-wifi"

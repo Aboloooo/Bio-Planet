@@ -60,8 +60,8 @@ if (($_SERVER['HTTP_X_BIOPLANET'] ?? '') !== '1'
 $data = json_decode((string)file_get_contents('php://input', false, null, 0, 4096), true);
 $action = is_array($data) ? ($data['action'] ?? '') : '';
 
-if ($action === 'disconnect') {
-    reply(helper(['disconnect']));
+if ($action === 'disconnect' || $action === 'stay' || $action === 'push') {
+    reply(helper([$action]));
 }
 if ($action === 'connect') {
     $ssid = (string)($data['ssid'] ?? '');

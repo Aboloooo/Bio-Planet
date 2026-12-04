@@ -664,6 +664,23 @@ $(document).ready(function () {
       keyboardGenericTitle: "On-screen keyboard",
       keyboardTitle: (name) => `Enter ${name}`,
       searchField: "a product name or ID",
+      bannerConnectedTitle: (n) => `Wi-Fi connected to “${n}”`,
+      bannerConnectedMsg: (m) => `For security, Wi-Fi turns itself off after 15 min (${m} min left).`,
+      bannerSendingTitle: "Sending backups…",
+      bannerSendingMsg: (n) => `${n} backup${n > 1 ? "s" : ""} waiting · do not disconnect while sending`,
+      bannerSentTitle: "Backups sent ✓",
+      bannerSentMsg: (t) => `Wi-Fi turns off automatically in ${t}.`,
+      bannerFailedTitle: "Could not send the backups",
+      bannerFailedMsg: "The backups stay on the device and will go at the next connection.",
+      bannerLimitTitle: (t) => `Wi-Fi turns off in ${t}`,
+      bannerLimitMsg: "The 15-minute limit is almost reached. Stay connected only if needed.",
+      bannerMaintTitle: "Maintenance in progress",
+      bannerMaintMsg: "Someone is connected remotely: Wi-Fi stays on until the maintenance is over.",
+      bannerDisconnect: "Disconnect Wi-Fi",
+      bannerStay: "Stay connected",
+      bannerStayMore: "Stay 15 min more",
+      bannerRetry: "Try again",
+      wifiAutoOffToast: "Wi-Fi turned off automatically (security)",
       wifi: "Wi-Fi",
       wifiStatusConnected: (n) => `Wi-Fi: connected to ${n}`,
       wifiStatusOff: "Wi-Fi: not connected",
@@ -803,6 +820,23 @@ $(document).ready(function () {
       keyboardGenericTitle: "Clavier virtuel",
       keyboardTitle: (name) => `Saisir ${name}`,
       searchField: "un nom ou un ID de produit",
+      bannerConnectedTitle: (n) => `Wi-Fi connecté à « ${n} »`,
+      bannerConnectedMsg: (m) => `Pour la sécurité, le Wi-Fi se coupe tout seul après 15 min (encore ${m} min).`,
+      bannerSendingTitle: "Envoi des sauvegardes…",
+      bannerSendingMsg: (n) => `${n} sauvegarde${n > 1 ? "s" : ""} en attente · ne pas déconnecter pendant l'envoi`,
+      bannerSentTitle: "Sauvegardes envoyées ✓",
+      bannerSentMsg: (t) => `Le Wi-Fi se coupe automatiquement dans ${t}.`,
+      bannerFailedTitle: "Envoi des sauvegardes impossible",
+      bannerFailedMsg: "Les sauvegardes restent sur l'appareil et partiront à la prochaine connexion.",
+      bannerLimitTitle: (t) => `Le Wi-Fi se coupe dans ${t}`,
+      bannerLimitMsg: "Limite de 15 min atteinte bientôt. Restez connecté seulement si c'est nécessaire.",
+      bannerMaintTitle: "Maintenance en cours",
+      bannerMaintMsg: "Quelqu'un est connecté à distance : le Wi-Fi reste allumé jusqu'à la fin de la maintenance.",
+      bannerDisconnect: "Déconnecter le Wi-Fi",
+      bannerStay: "Rester connecté",
+      bannerStayMore: "Rester 15 min de plus",
+      bannerRetry: "Réessayer",
+      wifiAutoOffToast: "Wi-Fi coupé automatiquement (sécurité)",
       wifi: "Wi-Fi",
       wifiStatusConnected: (n) => `Wi-Fi : connecté à ${n}`,
       wifiStatusOff: "Wi-Fi : pas connecté",
@@ -943,6 +977,23 @@ $(document).ready(function () {
       keyboardGenericTitle: "Schermtoetsenbord",
       keyboardTitle: (name) => `${name} invoeren`,
       searchField: "een productnaam of ID",
+      bannerConnectedTitle: (n) => `Wifi verbonden met „${n}”`,
+      bannerConnectedMsg: (m) => `Voor de veiligheid gaat de wifi na 15 min vanzelf uit (nog ${m} min).`,
+      bannerSendingTitle: "Back-ups versturen…",
+      bannerSendingMsg: (n) => `${n} back-up${n > 1 ? "s" : ""} in de wachtrij · niet verbreken tijdens het versturen`,
+      bannerSentTitle: "Back-ups verstuurd ✓",
+      bannerSentMsg: (t) => `De wifi gaat automatisch uit over ${t}.`,
+      bannerFailedTitle: "Back-ups versturen mislukt",
+      bannerFailedMsg: "De back-ups blijven op het toestel en gaan mee bij de volgende verbinding.",
+      bannerLimitTitle: (t) => `De wifi gaat uit over ${t}`,
+      bannerLimitMsg: "De limiet van 15 min is bijna bereikt. Blijf alleen verbonden als het nodig is.",
+      bannerMaintTitle: "Onderhoud bezig",
+      bannerMaintMsg: "Iemand is op afstand verbonden: de wifi blijft aan tot het onderhoud klaar is.",
+      bannerDisconnect: "Wifi verbreken",
+      bannerStay: "Verbonden blijven",
+      bannerStayMore: "Nog 15 min blijven",
+      bannerRetry: "Opnieuw",
+      wifiAutoOffToast: "Wifi automatisch uitgeschakeld (veiligheid)",
       wifi: "Wifi",
       wifiStatusConnected: (n) => `Wifi: verbonden met ${n}`,
       wifiStatusOff: "Wifi: niet verbonden",
@@ -2377,7 +2428,7 @@ $(document).ready(function () {
       wifiButton.hidden = false;
       const connected = wifi.available !== false && wifi.state === "connected";
       const connecting = wifiBusy || wifi.state === "connecting";
-      wifiButton.className = "display-btn wifi-btn" + (connected || connecting ? "" : " wifi--off");
+      wifiButton.className = "display-btn wifi-btn" + (connecting ? "" : connected ? " wifi--on" : " wifi--off");
       wifiButton.innerHTML = connecting ? wifiIcon("loader", 22, "wifi-spin")
         : connected ? wifiIcon(strength(wifi.signal || 0)) : wifiIcon("off");
       const label = connecting ? translate("wifiStatusConnecting")
@@ -2696,8 +2747,180 @@ $(document).ready(function () {
     }, 0)));
     refreshWifi();
     // Each check starts a small helper on the Pi: every 60 s normally, every 5 s with the panel open
-    setInterval(() => { if (wifiOverlay.hidden) refreshWifi(); }, 60000);
+    // Without the Wi-Fi guard (older install), check the Wi-Fi itself every 60 s
+    setInterval(() => { if (wifiOverlay.hidden && !(live && live.wifi)) refreshWifi(); }, 60000);
     setInterval(() => { if (!wifiOverlay.hidden && !wifiBusy) refreshWifi(); }, 5000);
+
+    // ── Wi-Fi reminder banner + backup progress (kiosk only) ──
+    // Reads kiosk_status.php (two small files written by the Wi-Fi guard and the
+    // backup): cheap enough to ask every 1-2 s while connected.
+    Object.assign(WIFI_ICONS, {
+      upload: '<path d="M12 13v8"></path><path d="m8 17 4-4 4 4"></path><path d="M4.39 15.39A5 5 0 0 1 7 6.1 7 7 0 0 1 20 9.5a4.5 4.5 0 0 1-1.62 8.68"></path>',
+      checkCircle: '<circle cx="12" cy="12" r="10"></circle><path d="m8 12 3 3 5-6"></path>',
+      clock: '<circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path>',
+      wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>'
+    });
+    const banner = document.getElementById("wifiBanner");
+    let live = null;            // last kiosk_status.php answer
+    let clockOffset = 0;        // server time - local time (ms)
+    let shownPercent = 0;
+    let lastAutoOffSeen = null;
+    let pollTimer = null;
+
+    const serverNow = () => (Date.now() + clockOffset) / 1000;
+    const mmss = (s) => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+
+    function bannerState() {
+      const w = live && live.wifi;
+      if (!w || !w.connected) return null;
+      const b = (live && live.backup) || {};
+      const now = serverNow();
+      const fresh = b.at && now - b.at < 300;
+      if (b.state === "sending" && fresh) return "sending";
+      if (w.maintenance) return "maintenance";
+      if (w.reason === "limit" && w.deadline && w.deadline - now <= (w.warnBefore || 120)) return "limit";
+      if (b.state === "sent" && w.autoOffAt && w.since && b.at >= w.since) return "sent";
+      if (b.state === "failed" && w.since && b.at >= w.since) return "failed";
+      return "connected";
+    }
+
+    async function disconnectNow() { await disconnectWifi(); pollLive(); }
+
+    async function bannerPost(action) {
+      try { await wifiPost({ action }); } catch (error) { /* the next status shows the result */ }
+      pollLive(1000); // the guard needs a moment to apply it: check again shortly
+    }
+
+    function bannerButton(label, kind, onClick) {
+      const button = el("button", `btn btn--${kind}`, label);
+      button.type = "button";
+      button.addEventListener("click", onClick);
+      return button;
+    }
+
+    function renderBanner() {
+      const state = bannerState();
+      const w = live && live.wifi;
+      const b = (live && live.backup) || {};
+      const now = serverNow();
+      if (!state) {
+        if (!banner.hidden) { banner.hidden = true; banner.replaceChildren(); updateBannerHeight(); }
+        return;
+      }
+      const look = { connected: "warn", limit: "warn", sending: "info", maintenance: "info", sent: "ok", failed: "error" }[state];
+      const icon = { connected: "strong", limit: "clock", sending: "upload", maintenance: "wrench", sent: "checkCircle", failed: "alert" }[state];
+      let title, message;
+      const actions = [];
+      if (state === "connected") {
+        title = translate("bannerConnectedTitle", w.ssid || "");
+        message = translate("bannerConnectedMsg", Math.max(1, Math.ceil((w.limitAt - now) / 60)));
+        actions.push(bannerButton(translate("bannerDisconnect"), "primary", disconnectNow));
+      } else if (state === "limit") {
+        title = translate("bannerLimitTitle", mmss(w.deadline - now));
+        message = translate("bannerLimitMsg");
+        actions.push(bannerButton(translate("bannerStayMore"), "secondary", () => bannerPost("stay")));
+        actions.push(bannerButton(translate("bannerDisconnect"), "primary", disconnectNow));
+      } else if (state === "sending") {
+        title = translate("bannerSendingTitle");
+        message = translate("bannerSendingMsg", b.pending || 1);
+      } else if (state === "maintenance") {
+        title = translate("bannerMaintTitle");
+        message = translate("bannerMaintMsg");
+        actions.push(bannerButton(translate("bannerDisconnect"), "primary", disconnectNow));
+      } else if (state === "sent") {
+        title = translate("bannerSentTitle");
+        message = translate("bannerSentMsg", mmss(w.autoOffAt - now));
+        actions.push(bannerButton(translate("bannerStay"), "secondary", () => bannerPost("stay")));
+        actions.push(bannerButton(translate("bannerDisconnect"), "primary", disconnectNow));
+      } else {
+        title = translate("bannerFailedTitle");
+        message = translate("bannerFailedMsg");
+        actions.push(bannerButton(translate("bannerRetry"), "secondary", () => bannerPost("push")));
+      }
+
+      // Same state as before: only update the texts (keeps the progress bar animating smoothly)
+      if (banner.dataset.state === state && !banner.hidden) {
+        banner.querySelector(".wifi-banner-title").textContent = title;
+        banner.querySelector(".wifi-banner-msg").textContent = message;
+        if (state === "sending") updateProgress(b.percent || 0);
+        return;
+      }
+      banner.dataset.state = state;
+      banner.className = `wifi-banner wifi-banner--${look}`;
+      banner.replaceChildren();
+      const row = el("div", "wifi-banner-row");
+      row.insertAdjacentHTML("beforeend", wifiIcon(icon, 26));
+      const text = el("div", "wifi-banner-text");
+      text.append(el("div", "wifi-banner-title", title), el("div", "wifi-banner-msg", message));
+      row.appendChild(text);
+      if (state === "sending") row.appendChild(el("div", "wifi-banner-percent", "0 %"));
+      if (actions.length) { const box = el("div", "wifi-banner-actions"); box.append(...actions); row.appendChild(box); }
+      banner.appendChild(row);
+      if (state === "sending") {
+        const track = el("div", "wifi-banner-track");
+        track.setAttribute("role", "progressbar");
+        track.setAttribute("aria-valuemin", "0");
+        track.setAttribute("aria-valuemax", "100");
+        track.appendChild(el("div", "wifi-banner-fill"));
+        banner.appendChild(track);
+        shownPercent = 0;
+        updateProgress(b.percent || 0);
+      }
+      banner.hidden = false;
+      updateBannerHeight();
+    }
+
+    function updateProgress(percent) {
+      shownPercent = Math.max(shownPercent, Math.min(100, Math.round(percent))); // never goes backwards
+      const fill = banner.querySelector(".wifi-banner-fill");
+      const label = banner.querySelector(".wifi-banner-percent");
+      const track = banner.querySelector(".wifi-banner-track");
+      if (fill) fill.style.width = `${shownPercent}%`;
+      if (label) label.textContent = `${shownPercent} %`;
+      if (track) track.setAttribute("aria-valuenow", String(shownPercent));
+    }
+
+    function updateBannerHeight() {
+      const h = banner.hidden ? 0 : banner.offsetHeight + 12;
+      document.documentElement.style.setProperty("--banner-h", `${h}px`);
+    }
+
+    async function pollLive(nextIn = null) {
+      clearTimeout(pollTimer);
+      try {
+        const response = await fetch("kiosk_status.php", { cache: "no-store" });
+        const data = await response.json();
+        if (data && data.success) {
+          live = data;
+          clockOffset = data.now * 1000 - Date.now();
+          const w = data.wifi;
+          if (w) {
+            // the header Wi-Fi button follows the guard (no need to start the helper)
+            wifi = Object.assign({}, wifi || {}, { available: true, state: w.connected ? "connected" : "disconnected", ssid: w.ssid, signal: w.signal });
+            renderWifiButton();
+            if (lastAutoOffSeen !== null && w.lastAutoOff && w.lastAutoOff !== lastAutoOffSeen) {
+              window.bpToast?.(translate("wifiAutoOffToast"));
+              if (!wifiOverlay.hidden && wifiPasswordView.hidden) renderWifiPanel();
+            }
+            lastAutoOffSeen = w.lastAutoOff || 0;
+          }
+          renderBanner();
+        }
+      } catch (error) {
+        // keep the last state
+      }
+      const state = bannerState();
+      pollTimer = setTimeout(() => pollLive(), nextIn || (state === "sending" ? 1000 : state ? 2000 : 8000));
+    }
+
+    // Countdowns tick every second between status checks
+    setInterval(() => { if (!banner.hidden) renderBanner(); }, 1000);
+    window.addEventListener("resize", updateBannerHeight);
+    document.querySelectorAll(".lang-btn").forEach((button) => button.addEventListener("click", () => setTimeout(() => {
+      banner.dataset.state = "";
+      renderBanner();
+    }, 0)));
+    pollLive();
   })();
 
   const rowFragment = document.createDocumentFragment();

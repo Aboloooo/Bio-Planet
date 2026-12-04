@@ -5,6 +5,8 @@
     bioplanet-wifi scan                networks in range (JSON)
     bioplanet-wifi connect <ssid>      connect; the password, if any, is read from stdin
     bioplanet-wifi disconnect          disconnect Wi-Fi (until reconnected or rebooted)
+    bioplanet-wifi stay                "Rester connecté": tells the Wi-Fi guard to wait 15 min more
+    bioplanet-wifi push                send the waiting backups now ("Réessayer")
 
 Everything it receives is checked here: the web page can only ask for these four
 actions, with a valid network name and password.
@@ -137,6 +139,12 @@ def connect(ssid):
             for name in saved_wifi() - before:
                 nm("connection", "delete", "id", name)
     if code == 0:
+        # rule 5: this network stays saved but must not connect by itself at the next start
+        c2, active = nm("-t", "-f", "NAME,DEVICE", "connection", "show", "--active")
+        for line in active.splitlines():
+            f = fields(line)
+            if len(f) >= 2 and f[1] == dev:
+                nm("connection", "modify", "id", f[0], "connection.autoconnect", "no")
         # send the backups waiting on the Pi now, instead of at the next 15-minute check
         subprocess.run(["systemctl", "start", "--no-block", "bioplanet-backup-push.service"], capture_output=True)
         out({"success": True})
@@ -146,6 +154,24 @@ def connect(ssid):
     if "no network with ssid" in msg or "not found" in msg:
         out({"success": False, "error": "not_found"})
     out({"success": False, "error": "failed"})
+
+
+RUN_DIR = os.environ.get("BIOPLANET_RUN_DIR") or "/run/bioplanet"
+
+
+def stay():
+    import time
+    os.makedirs(RUN_DIR, exist_ok=True)
+    path = os.path.join(RUN_DIR, "wifi-request.json")
+    with open(path + ".tmp", "w") as f:
+        json.dump({"action": "stay", "at": time.time()}, f)
+    os.replace(path + ".tmp", path)
+    out({"success": True})
+
+
+def push():
+    subprocess.run(["systemctl", "start", "--no-block", "bioplanet-backup-push.service"], capture_output=True)
+    out({"success": True})
 
 
 def disconnect():
@@ -165,4 +191,8 @@ if __name__ == "__main__":
         connect(sys.argv[2])
     elif cmd == "disconnect" and len(sys.argv) == 2:
         disconnect()
+    elif cmd == "stay" and len(sys.argv) == 2:
+        stay()
+    elif cmd == "push" and len(sys.argv) == 2:
+        push()
     out({"success": False, "error": "usage"}, 2)

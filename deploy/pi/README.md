@@ -51,6 +51,20 @@ normal in the shop. **Infos techniques** (closed by default) shows the Pi's IP a
 Only the kiosk screen itself can change the Wi-Fi (`wifi.php` refuses other devices); the work is
 done by `/usr/local/bin/bioplanet-wifi` through a sudo rule limited to that one program.
 
+### Automatic disconnection (security) — `bioplanet-wifi-guard`
+The kiosk is online only when someone connects it, and never for long:
+1. **5 min after the backups are sent**, Wi-Fi turns off ("Rester connecté" cancels it).
+2. **At most 15 min connected**; a warning shows 2 min before ("Rester 15 min de plus").
+3. **Never while backups are being sent.**
+4. **Never while someone is logged in by SSH**; the 15 min count again after logout.
+5. **After a restart or power cut, Wi-Fi stays off**: saved networks never connect by themselves.
+   To work on the Pi over SSH after a restart, first connect it from the Wi-Fi panel on the screen.
+
+While connected, the Wi-Fi icon is orange and a banner under the header shows the state:
+connected (time left), sending backups (percentage + moving bar), sent (countdown), failed,
+15-minute warning, maintenance (SSH). Live state: `/run/bioplanet/wifi-guard.json` and
+`/run/bioplanet/backup-status.json`, served to the kiosk by `kiosk_status.php`.
+
 ## Power icon (header, kiosk only)
 | Icon | Meaning |
 |---|---|
