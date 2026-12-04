@@ -1611,3 +1611,6 @@ html.kiosk-no-pointer, html.kiosk-no-pointer * { cursor: none !important; }
 
 /* Search and categories hide cards instead of rebuilding them */
 .product-card[hidden], .no-results[hidden] { display: none !important; }
+
+/* A hidden header button must really disappear (display-btn sets its own display) */
+.display-btn[hidden] { display: none !important; }

@@ -94,6 +94,12 @@ cat > /etc/apache2/sites-available/bio-planet.conf <<EOF
     <DirectoryMatch "^$APP_DIR/(\.git|deploy)">
         Require all denied
     </DirectoryMatch>
+    # Scripts and styles change with every update: the kiosk must always check for a newer copy
+    <IfModule mod_headers.c>
+        <FilesMatch "\.(js|css|html)$">
+            Header set Cache-Control "no-cache"
+        </FilesMatch>
+    </IfModule>
     # Photos and fonts rarely change: let the kiosk keep them in its cache
     <IfModule mod_expires.c>
         ExpiresActive On
@@ -106,7 +112,7 @@ cat > /etc/apache2/sites-available/bio-planet.conf <<EOF
     CustomLog \${APACHE_LOG_DIR}/bio-planet-access.log combined
 </VirtualHost>
 EOF
-a2enmod -q expires >/dev/null 2>&1 || true
+a2enmod -q expires headers >/dev/null 2>&1 || true
 a2dissite -q 000-default >/dev/null 2>&1 || true
 a2ensite -q bio-planet >/dev/null
 systemctl enable apache2 >/dev/null
@@ -328,6 +334,15 @@ if [ -t 0 ] || [ -r /dev/tty ]; then
     "$BIN_DIR/bioplanet-backup" && echo "First backup pushed."
   fi
 fi
+
+# The kiosk browser may still hold files from the previous version: clear its cache
+KIOSK_RUNNING=0
+systemctl is-active --quiet bioplanet-kiosk && KIOSK_RUNNING=1 && systemctl stop bioplanet-kiosk
+rm -rf "/home/$KIOSK_USER/.config/bioplanet-chromium/Default/Cache" \
+       "/home/$KIOSK_USER/.config/bioplanet-chromium/Default/Code Cache" \
+       "/home/$KIOSK_USER/.config/bioplanet-chromium/Default/GPUCache" \
+       "/home/$KIOSK_USER/.cache/bioplanet-chromium" 2>/dev/null || true
+[ "$KIOSK_RUNNING" = 1 ] && systemctl start bioplanet-kiosk
 
 say "Done"
 cat <<EOF

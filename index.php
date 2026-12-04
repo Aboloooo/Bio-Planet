@@ -7,8 +7,8 @@
     <meta name="description" content="Find Bio-Planet product IDs by searching products and categories.">
     <title>Bio-Planet · Outils magasin</title>
     <!-- Fonts and jQuery are stored with the app: the kiosk works without internet -->
-    <link rel="stylesheet" href="fonts/fonts.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="fonts/fonts.css?v=<?= @filemtime(__DIR__ . '/fonts/fonts.css') ?>">
+    <link rel="stylesheet" href="style.css?v=<?= @filemtime(__DIR__ . '/style.css') ?>">
     <script src="vendor/jquery-3.6.0.min.js"></script>
 </head>
 
@@ -313,7 +313,7 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden><span class="toast-check" aria-hidden="true"></span><span id="toastMessage"></span><button id="toastAction" class="toast-action" type="button" hidden></button></div>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=<?= @filemtime(__DIR__ . '/script.js') ?>"></script>
 </body>
 
 </html>
