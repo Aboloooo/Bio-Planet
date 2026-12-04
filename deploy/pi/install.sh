@@ -276,6 +276,14 @@ SRC="$APP_DIR/deploy/pi"
 install -m 755 "$SRC/bioplanet-backup.sh"  "$BIN_DIR/bioplanet-backup"
 install -m 755 "$SRC/bioplanet-restore.sh" "$BIN_DIR/bioplanet-restore"
 install -m 755 "$SRC/bioplanet-mode.sh"    "$BIN_DIR/bioplanet-mode"
+
+# Wi-Fi from the kiosk screen: the web server may run this one helper as root
+# (it accepts only status / scan / connect / disconnect and checks its input)
+install -m 755 "$SRC/bioplanet-wifi.py" "$BIN_DIR/bioplanet-wifi"
+SUDOERS=/etc/sudoers.d/bioplanet-wifi
+printf 'www-data ALL=(root) NOPASSWD: %s\n' "$BIN_DIR/bioplanet-wifi" > "$SUDOERS.tmp"
+chmod 440 "$SUDOERS.tmp"
+if visudo -cf "$SUDOERS.tmp" >/dev/null; then mv "$SUDOERS.tmp" "$SUDOERS"; else rm -f "$SUDOERS.tmp"; warn "Wi-Fi rule not installed"; fi
 if [ -f "$CONF_DIR/backup.conf" ]; then
   # Upgrade older settings: 14-day retention, always keep the 7 newest
   sed -i '/^# Snapshot folders older than/,/^RETENTION_DAYS=/d; /^RETENTION_DAYS=/d' "$CONF_DIR/backup.conf"

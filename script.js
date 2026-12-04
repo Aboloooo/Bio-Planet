@@ -663,6 +663,42 @@ $(document).ready(function () {
       keyboardGenericTitle: "On-screen keyboard",
       keyboardTitle: (name) => `Enter ${name}`,
       searchField: "a product name or ID",
+      wifi: "Wi-Fi",
+      wifiStatusConnected: (n) => `Wi-Fi: connected to ${n}`,
+      wifiStatusOff: "Wi-Fi: not connected",
+      wifiStatusConnecting: "Wi-Fi: connecting…",
+      wifiUnavailable: "Wi-Fi not available on this device",
+      wifiNotConnected: "Not connected",
+      wifiOfflineHint: "The kiosk works without Wi-Fi. Connect to send the backups.",
+      wifiConnectedSub: (q) => `Connected · ${q} signal`,
+      signalStrong: "strong",
+      signalMedium: "medium",
+      signalWeak: "weak",
+      wifiDisconnect: "Disconnect",
+      wifiOthers: "Other networks",
+      wifiAvailable: "Available networks",
+      wifiRefresh: "Refresh",
+      wifiSearching: "Looking for networks…",
+      wifiNone: "No network found. Tap “Refresh”.",
+      wifiSaved: "Saved",
+      wifiTech: "Technical info",
+      wifiIp: "IP address",
+      wifiName: "Name",
+      wifiTechHint: "For maintenance only. This part stays closed and folds away when the panel closes.",
+      wifiConnectTo: (n) => `Connect to “${n}”`,
+      wifiPassword: "Wi-Fi password",
+      wifiShowPassword: "Show password",
+      wifiCancel: "Cancel",
+      wifiConnect: "Connect",
+      wifiRetry: "Try again",
+      wifiConnecting: "Connecting…",
+      wifiWrongPassword: "Wrong password. Check it and try again.",
+      wifiTooShort: "The password needs at least 8 characters.",
+      wifiFailed: "Could not connect. Try again later.",
+      wifiConnectedToast: (n) => `Connected to “${n}” · sending backups`,
+      wifiDisconnectedToast: "Wi-Fi disconnected",
+      keySpace: "space",
+      keyShift: "Shift",
       power: "Power",
       powerMains: "Running on mains power",
       powerBattery: (p) => `Battery ${p} %`,
@@ -765,6 +801,42 @@ $(document).ready(function () {
       keyboardGenericTitle: "Clavier virtuel",
       keyboardTitle: (name) => `Saisir ${name}`,
       searchField: "un nom ou un ID de produit",
+      wifi: "Wi-Fi",
+      wifiStatusConnected: (n) => `Wi-Fi : connecté à ${n}`,
+      wifiStatusOff: "Wi-Fi : pas connecté",
+      wifiStatusConnecting: "Wi-Fi : connexion…",
+      wifiUnavailable: "Wi-Fi indisponible sur cet appareil",
+      wifiNotConnected: "Pas connecté",
+      wifiOfflineHint: "Le kiosque fonctionne sans Wi-Fi. Connectez-vous pour envoyer les sauvegardes.",
+      wifiConnectedSub: (q) => `Connecté · signal ${q}`,
+      signalStrong: "fort",
+      signalMedium: "moyen",
+      signalWeak: "faible",
+      wifiDisconnect: "Déconnecter",
+      wifiOthers: "Autres réseaux",
+      wifiAvailable: "Réseaux disponibles",
+      wifiRefresh: "Actualiser",
+      wifiSearching: "Recherche des réseaux…",
+      wifiNone: "Aucun réseau trouvé. Touchez « Actualiser ».",
+      wifiSaved: "Enregistré",
+      wifiTech: "Infos techniques",
+      wifiIp: "Adresse IP",
+      wifiName: "Nom",
+      wifiTechHint: "Pour la maintenance uniquement. Cette partie reste fermée et se replie quand le panneau se ferme.",
+      wifiConnectTo: (n) => `Se connecter à « ${n} »`,
+      wifiPassword: "Mot de passe du Wi-Fi",
+      wifiShowPassword: "Afficher le mot de passe",
+      wifiCancel: "Annuler",
+      wifiConnect: "Se connecter",
+      wifiRetry: "Réessayer",
+      wifiConnecting: "Connexion…",
+      wifiWrongPassword: "Mot de passe incorrect. Vérifiez-le et réessayez.",
+      wifiTooShort: "Le mot de passe doit contenir au moins 8 caractères.",
+      wifiFailed: "Connexion impossible. Réessayez plus tard.",
+      wifiConnectedToast: (n) => `Connecté à « ${n} » · sauvegardes en cours d'envoi`,
+      wifiDisconnectedToast: "Wi-Fi déconnecté",
+      keySpace: "espace",
+      keyShift: "Maj",
       power: "Alimentation",
       powerMains: "Branché sur secteur",
       powerBattery: (p) => `Batterie ${p} %`,
@@ -868,6 +940,42 @@ $(document).ready(function () {
       keyboardGenericTitle: "Schermtoetsenbord",
       keyboardTitle: (name) => `${name} invoeren`,
       searchField: "een productnaam of ID",
+      wifi: "Wifi",
+      wifiStatusConnected: (n) => `Wifi: verbonden met ${n}`,
+      wifiStatusOff: "Wifi: niet verbonden",
+      wifiStatusConnecting: "Wifi: verbinden…",
+      wifiUnavailable: "Wifi niet beschikbaar op dit toestel",
+      wifiNotConnected: "Niet verbonden",
+      wifiOfflineHint: "De kiosk werkt zonder wifi. Maak verbinding om de back-ups te versturen.",
+      wifiConnectedSub: (q) => `Verbonden · ${q} signaal`,
+      signalStrong: "sterk",
+      signalMedium: "gemiddeld",
+      signalWeak: "zwak",
+      wifiDisconnect: "Verbreken",
+      wifiOthers: "Andere netwerken",
+      wifiAvailable: "Beschikbare netwerken",
+      wifiRefresh: "Vernieuwen",
+      wifiSearching: "Netwerken zoeken…",
+      wifiNone: "Geen netwerk gevonden. Tik op „Vernieuwen”.",
+      wifiSaved: "Opgeslagen",
+      wifiTech: "Technische info",
+      wifiIp: "IP-adres",
+      wifiName: "Naam",
+      wifiTechHint: "Alleen voor onderhoud. Dit deel blijft dicht en klapt in wanneer het venster sluit.",
+      wifiConnectTo: (n) => `Verbinden met „${n}”`,
+      wifiPassword: "Wifi-wachtwoord",
+      wifiShowPassword: "Wachtwoord tonen",
+      wifiCancel: "Annuleren",
+      wifiConnect: "Verbinden",
+      wifiRetry: "Opnieuw",
+      wifiConnecting: "Verbinden…",
+      wifiWrongPassword: "Onjuist wachtwoord. Controleer het en probeer opnieuw.",
+      wifiTooShort: "Het wachtwoord moet minstens 8 tekens hebben.",
+      wifiFailed: "Verbinden mislukt. Probeer later opnieuw.",
+      wifiConnectedToast: (n) => `Verbonden met „${n}” · back-ups worden verstuurd`,
+      wifiDisconnectedToast: "Wifi verbroken",
+      keySpace: "spatie",
+      keyShift: "Shift",
       power: "Voeding",
       powerMains: "Op netstroom",
       powerBattery: (p) => `Batterij ${p} %`,
@@ -2039,6 +2147,14 @@ $(document).ready(function () {
     // Kiosk: never show a mouse pointer (the desktop mode keeps a normal one)
     document.documentElement.classList.add("kiosk-no-pointer");
 
+    const rotateButton = document.getElementById("rotateScreenBtn");
+    const scaleButton = document.getElementById("scaleScreenBtn");
+    const overlay = document.getElementById("scaleOverlay");
+    const value = document.getElementById("scaleValue");
+    const down = document.getElementById("scaleDown");
+    const up = document.getElementById("scaleUp");
+    const STEP = 0.1;
+
     function label() {
       rotateButton.setAttribute("aria-label", translate("rotateScreen"));
       rotateButton.title = translate("rotateScreen");
@@ -2191,6 +2307,380 @@ $(document).ready(function () {
 
     powerButton.addEventListener("click", () => window.bpToast?.(describePower(power)));
     refreshPower();
+
+    // ── Wi-Fi (kiosk only): header button, panel with networks, password step ──
+    // Network names come from outside (any nearby network): always set as text.
+    const wifiButton = document.getElementById("wifiStatus");
+    const WIFI_ICONS = {
+      strong: '<path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><path d="M12 20h.01"></path>',
+      medium: '<path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><path d="M12 20h.01"></path>',
+      weak: '<path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><path d="M12 20h.01"></path>',
+      off: '<path d="M12 20h.01"></path><path d="M8.5 16.43a5 5 0 0 1 7 0"></path><path d="M2 8.82a15 15 0 0 1 4.17-2.65"></path><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"></path><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"></path><path d="M5 13a10 10 0 0 1 5.24-2.76"></path><path d="m2 2 20 20"></path>',
+      loader: '<path d="M21 12a9 9 0 1 1-6.22-8.56"></path>',
+      lock: '<rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path>',
+      chev: '<path d="m9 18 6-6-6-6"></path>',
+      chevd: '<path d="m6 9 6 6 6-6"></path>',
+      x: '<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>',
+      refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path>',
+      info: '<circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path>',
+      eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle>',
+      alert: '<circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path>',
+      backspace: '<path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"></path><path d="m18 9-6 6"></path><path d="m12 9 6 6"></path>'
+    };
+    const wifiIcon = (name, size = 22, extraClass = "") =>
+      `<svg class="${extraClass}" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${WIFI_ICONS[name]}</svg>`;
+    const strength = (signal) => (signal >= 67 ? "strong" : signal >= 34 ? "medium" : "weak");
+    const el = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    };
+    const withIcon = (node, icon, size, cls) => { node.insertAdjacentHTML("afterbegin", wifiIcon(icon, size, cls)); return node; };
+
+    let wifi = null;          // last status from the Pi
+    let wifiNetworks = null;  // last scan (null = scanning)
+    let wifiBusy = false;     // connecting / disconnecting
+    let techOpen = false;
+
+    async function wifiGet(action) {
+      const response = await fetch(`wifi.php?action=${action}`, { cache: "no-store" });
+      return response.json();
+    }
+    async function wifiPost(body) {
+      const response = await fetch("wifi.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Bioplanet": "1" },
+        body: JSON.stringify(body),
+        cache: "no-store"
+      });
+      return response.json();
+    }
+
+    function renderWifiButton() {
+      if (!wifi) return;
+      wifiButton.hidden = false;
+      const connected = wifi.available !== false && wifi.state === "connected";
+      const connecting = wifiBusy || wifi.state === "connecting";
+      wifiButton.className = "display-btn wifi-btn" + (connected || connecting ? "" : " wifi--off");
+      wifiButton.innerHTML = connecting ? wifiIcon("loader", 22, "wifi-spin")
+        : connected ? wifiIcon(strength(wifi.signal || 0)) : wifiIcon("off");
+      const label = connecting ? translate("wifiStatusConnecting")
+        : connected ? translate("wifiStatusConnected", wifi.ssid) : wifi.available === false ? translate("wifiUnavailable") : translate("wifiStatusOff");
+      wifiButton.setAttribute("aria-label", label);
+      wifiButton.title = label;
+    }
+
+    async function refreshWifi() {
+      try {
+        wifi = await wifiGet("status");
+        renderWifiButton();
+        if (!wifiOverlay.hidden && wifiPasswordView.hidden) renderWifiPanel();
+      } catch (error) {
+        // keep the last known state
+      }
+    }
+
+    // Overlay with two views: the panel, and the password step
+    const wifiOverlay = el("div", "touch-overlay wifi-overlay");
+    wifiOverlay.hidden = true;
+    const wifiPanel = el("section", "wifi-dialog");
+    wifiPanel.setAttribute("role", "dialog");
+    wifiPanel.setAttribute("aria-modal", "true");
+    const wifiPasswordView = el("section", "wifi-dialog wifi-dialog--password");
+    wifiPasswordView.setAttribute("role", "dialog");
+    wifiPasswordView.setAttribute("aria-modal", "true");
+    wifiPasswordView.hidden = true;
+    wifiOverlay.append(wifiPanel, wifiPasswordView);
+    document.body.appendChild(wifiOverlay);
+
+    function titleRow(icon, text, onClose) {
+      const row = el("div", "wifi-title");
+      const h = withIcon(el("h2", null, text), icon, 24);
+      const close = el("button", "wifi-close");
+      close.type = "button";
+      close.setAttribute("aria-label", translate("close"));
+      close.innerHTML = wifiIcon("x");
+      close.addEventListener("click", onClose);
+      row.append(h, close);
+      return row;
+    }
+
+    function renderWifiPanel() {
+      const connected = wifi && wifi.state === "connected";
+      wifiPanel.replaceChildren();
+      wifiPanel.setAttribute("aria-label", translate("wifi"));
+      wifiPanel.appendChild(titleRow("strong", translate("wifi"), closeWifi));
+
+      // Current connection
+      const current = el("div", "wifi-current" + (connected ? "" : " wifi-current--off"));
+      current.insertAdjacentHTML("beforeend", wifiIcon(connected ? strength(wifi.signal || 0) : "off", 28));
+      const text = el("div", "wifi-current-text");
+      if (wifi && wifi.available === false) {
+        text.append(el("div", "wifi-current-name", translate("wifiUnavailable")));
+      } else if (connected) {
+        const q = { strong: "signalStrong", medium: "signalMedium", weak: "signalWeak" }[strength(wifi.signal || 0)];
+        text.append(el("div", "wifi-current-name", wifi.ssid), el("div", "wifi-current-sub", translate("wifiConnectedSub", translate(q))));
+      } else {
+        text.append(el("div", "wifi-current-name", translate("wifiNotConnected")), el("div", "wifi-current-sub", translate("wifiOfflineHint")));
+      }
+      current.appendChild(text);
+      if (connected) {
+        const disconnect = el("button", "btn btn--secondary", translate("wifiDisconnect"));
+        disconnect.type = "button";
+        disconnect.disabled = wifiBusy;
+        disconnect.addEventListener("click", disconnectWifi);
+        current.appendChild(disconnect);
+      }
+      wifiPanel.appendChild(current);
+
+      // Networks in range
+      if (!wifi || wifi.available !== false) {
+        const head = el("div", "wifi-list-head");
+        head.appendChild(el("span", "wifi-caps", translate(connected ? "wifiOthers" : "wifiAvailable")));
+        const refresh = withIcon(el("button", "btn btn--ghost wifi-refresh", translate("wifiRefresh")), "refresh", 18);
+        refresh.type = "button";
+        refresh.disabled = wifiNetworks === null;
+        refresh.addEventListener("click", scanWifi);
+        head.appendChild(refresh);
+        wifiPanel.appendChild(head);
+
+        const list = el("div", "wifi-list");
+        if (wifiNetworks === null) {
+          list.appendChild(withIcon(el("div", "wifi-empty", translate("wifiSearching")), "loader", 20, "wifi-spin"));
+        } else {
+          const others = wifiNetworks.filter((n) => !(connected && n.ssid === wifi.ssid));
+          if (!others.length) list.appendChild(el("div", "wifi-empty", translate("wifiNone")));
+          for (const net of others) {
+            const row = el("button", "wifi-row");
+            row.type = "button";
+            row.insertAdjacentHTML("beforeend", wifiIcon(strength(net.signal), 22, "wifi-row-signal"));
+            row.appendChild(el("span", "wifi-row-name", net.ssid));
+            if (net.saved) row.appendChild(el("span", "wifi-row-saved", translate("wifiSaved")));
+            if (net.secure) row.insertAdjacentHTML("beforeend", wifiIcon("lock", 18, "wifi-row-meta"));
+            row.insertAdjacentHTML("beforeend", wifiIcon("chev", 20, "wifi-row-meta"));
+            row.disabled = wifiBusy;
+            row.addEventListener("click", () => (net.saved || !net.secure ? connectWifi(net.ssid, "") : openPassword(net.ssid)));
+            list.appendChild(row);
+          }
+        }
+        wifiPanel.appendChild(list);
+      }
+
+      // Technical info: closed by default, folds away when the panel closes
+      const tech = el("button", "wifi-tech" + (techOpen ? " is-open" : ""));
+      tech.type = "button";
+      tech.setAttribute("aria-expanded", String(techOpen));
+      tech.insertAdjacentHTML("beforeend", wifiIcon("info", 18));
+      tech.appendChild(el("span", null, translate("wifiTech")));
+      tech.insertAdjacentHTML("beforeend", wifiIcon(techOpen ? "chevd" : "chev", 18));
+      tech.addEventListener("click", () => { techOpen = !techOpen; renderWifiPanel(); });
+      wifiPanel.appendChild(tech);
+      if (techOpen) {
+        const box = el("dl", "wifi-ip");
+        box.append(el("dt", null, translate("wifiIp")), el("dd", "wifi-ip-big", (wifi && wifi.ip) || "—"));
+        box.append(el("dt", null, translate("wifiName")), el("dd", null, (wifi && wifi.hostname) || "—"));
+        const hint = withIcon(el("div", "wifi-hint", translate("wifiTechHint")), "info", 18);
+        wifiPanel.append(box, hint);
+      }
+    }
+
+    async function scanWifi() {
+      wifiNetworks = null;
+      renderWifiPanel();
+      try {
+        const result = await wifiGet("scan");
+        wifiNetworks = Array.isArray(result.networks) ? result.networks : [];
+      } catch (error) {
+        wifiNetworks = [];
+      }
+      if (!wifiOverlay.hidden && wifiPasswordView.hidden) renderWifiPanel();
+    }
+
+    function openWifi() {
+      closeTouchOverlays();
+      techOpen = false;
+      wifiPasswordView.hidden = true;
+      wifiPanel.hidden = false;
+      wifiOverlay.hidden = false;
+      renderWifiPanel();
+      wifiPanel.querySelector(".wifi-close")?.focus({ preventScroll: true });
+      refreshWifi();
+      scanWifi();
+    }
+
+    function closeWifi() {
+      wifiOverlay.hidden = true;
+      techOpen = false;
+      passwordInput.value = "";
+      wifiButton.focus({ preventScroll: true });
+    }
+
+    // Password step with its own on-screen keyboard (letters, capitals, digits, symbols)
+    let passwordFor = "";
+    let shift = false;
+    let symbols = false;
+    let layout = "azerty";
+    const passwordInput = el("input", "wifi-password-input");
+    passwordInput.type = "password";
+    passwordInput.autocomplete = "off";
+    passwordInput.setAttribute("inputmode", "none");
+    passwordInput.maxLength = 63;
+    passwordInput.id = "wifiPasswordInput";
+
+    function keyButton(label, onPress, cls = "") {
+      const key = el("button", "wifi-key " + cls, label);
+      key.type = "button";
+      key.addEventListener("pointerdown", (event) => event.preventDefault()); // keep the caret in the field
+      key.addEventListener("click", onPress);
+      return key;
+    }
+    function typeChar(ch) {
+      if (passwordInput.value.length >= 63) return;
+      passwordInput.value += ch;
+      if (shift) { shift = false; renderPassword(false); }
+    }
+    function renderKeyboard() {
+      const kb = el("div", "wifi-keyboard");
+      const rows = symbols
+        ? ["1234567890", "@#$%&*-+()", "!\"':;/?_=.,"]
+        : layout === "azerty" ? ["azertyuiop", "qsdfghjklm", "wxcvbn"] : ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+      rows.forEach((chars, i) => {
+        const row = el("div", "wifi-key-row");
+        if (i === 2) row.appendChild(keyButton(symbols ? "" : `⇧ ${translate("keyShift")}`, () => { if (!symbols) { shift = !shift; renderPassword(false); } }, "wifi-key--wide" + (shift ? " is-on" : "") + (symbols ? " is-blank" : "")));
+        for (const c of chars) {
+          const ch = shift ? c.toUpperCase() : c;
+          row.appendChild(keyButton(ch, () => typeChar(ch)));
+        }
+        if (i === 2) {
+          const back = keyButton("", () => { passwordInput.value = passwordInput.value.slice(0, -1); }, "wifi-key--wide");
+          back.innerHTML = wifiIcon("backspace", 22);
+          back.setAttribute("aria-label", "⌫");
+          row.appendChild(back);
+        }
+        kb.appendChild(row);
+      });
+      const last = el("div", "wifi-key-row");
+      last.appendChild(keyButton(symbols ? "ABC" : "123 #", () => { symbols = !symbols; shift = false; renderPassword(false); }, "wifi-key--wide"));
+      last.appendChild(keyButton(translate("keySpace"), () => typeChar(" "), "wifi-key--space"));
+      last.appendChild(keyButton(layout === "azerty" ? "AZERTY" : "QWERTY", () => { layout = layout === "azerty" ? "qwerty" : "azerty"; renderPassword(false); }, "wifi-key--wide"));
+      kb.appendChild(last);
+      return kb;
+    }
+    let passwordError = "";
+    function renderPassword(focus = true) {
+      wifiPasswordView.replaceChildren();
+      wifiPasswordView.setAttribute("aria-label", translate("wifiConnectTo", passwordFor));
+      wifiPasswordView.appendChild(titleRow("lock", translate("wifiConnectTo", passwordFor), backToPanel));
+      const field = el("div", "wifi-field");
+      const label = el("label", null, translate("wifiPassword"));
+      label.htmlFor = "wifiPasswordInput";
+      const box = el("div", "wifi-input" + (passwordError ? " has-error" : ""));
+      const eye = el("button", "wifi-eye");
+      eye.type = "button";
+      eye.setAttribute("aria-label", translate("wifiShowPassword"));
+      eye.setAttribute("aria-pressed", String(passwordInput.type === "text"));
+      eye.innerHTML = wifiIcon("eye", 20);
+      eye.addEventListener("click", () => { passwordInput.type = passwordInput.type === "password" ? "text" : "password"; renderPassword(false); });
+      box.append(passwordInput, eye);
+      field.append(label, box);
+      if (passwordError) field.appendChild(withIcon(el("div", "wifi-error", passwordError), "alert", 18));
+      const actions = el("div", "wifi-actions");
+      const cancel = el("button", "btn btn--secondary", translate("wifiCancel"));
+      cancel.type = "button";
+      cancel.addEventListener("click", backToPanel);
+      const go = el("button", "btn btn--primary", wifiBusy ? translate("wifiConnecting") : passwordError ? translate("wifiRetry") : translate("wifiConnect"));
+      go.type = "button";
+      go.disabled = wifiBusy;
+      go.insertAdjacentHTML("afterbegin", wifiIcon(wifiBusy ? "loader" : "strong", 20, wifiBusy ? "wifi-spin" : ""));
+      go.addEventListener("click", () => {
+        if (passwordInput.value.length < 8) { passwordError = translate("wifiTooShort"); renderPassword(); return; }
+        connectWifi(passwordFor, passwordInput.value);
+      });
+      actions.append(cancel, go);
+      wifiPasswordView.append(field, renderKeyboard(), actions);
+      if (focus) passwordInput.focus({ preventScroll: true });
+    }
+    passwordInput.addEventListener("keydown", (event) => { if (event.key === "Enter") wifiPasswordView.querySelector(".btn--primary")?.click(); });
+
+    function openPassword(ssid) {
+      passwordFor = ssid;
+      passwordInput.value = "";
+      passwordInput.type = "password";
+      passwordError = "";
+      shift = false;
+      symbols = false;
+      layout = (document.querySelector(".lang-btn.active")?.dataset.lang || "fr") === "fr" ? "azerty" : "qwerty";
+      wifiPanel.hidden = true;
+      wifiPasswordView.hidden = false;
+      renderPassword();
+    }
+    function backToPanel() {
+      passwordInput.value = "";
+      wifiPasswordView.hidden = true;
+      wifiPanel.hidden = false;
+      renderWifiPanel();
+    }
+
+    async function connectWifi(ssid, password) {
+      if (wifiBusy) return;
+      wifiBusy = true;
+      passwordError = "";
+      renderWifiButton();
+      if (!wifiPasswordView.hidden) renderPassword(false); else renderWifiPanel();
+      let result = { success: false, error: "failed" };
+      try {
+        result = await wifiPost({ action: "connect", ssid, password });
+      } catch (error) {
+        // network error talking to the Pi itself: shown as a failure below
+      }
+      wifiBusy = false;
+      await refreshWifi();
+      if (result.success) {
+        passwordInput.value = "";
+        closeWifi();
+        window.bpToast?.(translate("wifiConnectedToast", ssid));
+        return;
+      }
+      const message = result.error === "wrong_password" ? translate("wifiWrongPassword") : translate("wifiFailed");
+      if (!wifiPasswordView.hidden) {
+        passwordError = message;
+        renderPassword(false);
+      } else if (result.error === "wrong_password") {
+        openPassword(ssid); // saved password no longer works: ask for it
+        passwordError = message;
+        renderPassword(false);
+      } else {
+        renderWifiPanel();
+        window.bpToast?.(message);
+      }
+    }
+
+    async function disconnectWifi() {
+      if (wifiBusy) return;
+      wifiBusy = true;
+      renderWifiButton();
+      renderWifiPanel();
+      try { await wifiPost({ action: "disconnect" }); } catch (error) { /* shown by the status refresh */ }
+      wifiBusy = false;
+      await refreshWifi();
+      renderWifiPanel();
+      window.bpToast?.(translate("wifiDisconnectedToast"));
+    }
+
+    wifiButton.addEventListener("click", openWifi);
+    wifiOverlay.addEventListener("click", (event) => { if (event.target === wifiOverlay && !wifiBusy) closeWifi(); });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || wifiOverlay.hidden || wifiBusy) return;
+      if (!wifiPasswordView.hidden) backToPanel(); else closeWifi();
+    });
+    document.querySelectorAll(".lang-btn").forEach((button) => button.addEventListener("click", () => setTimeout(() => {
+      renderWifiButton();
+      if (wifiOverlay.hidden) return;
+      if (!wifiPasswordView.hidden) renderPassword(false); else renderWifiPanel();
+    }, 0)));
+    refreshWifi();
+    setInterval(refreshWifi, 15000);
   })();
 
   const rowFragment = document.createDocumentFragment();

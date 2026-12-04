@@ -44,6 +44,13 @@ automatically when the screen is turned around.
 - Change the minimum time: `MIN_LOADING_MS` in `kiosk.html`.
 - Only the first 3–5 s after power-on stay black: that is the Pi 4's own start-up.
 
+## Wi-Fi (header, kiosk only)
+Tap the Wi-Fi icon to see the networks in range, enter a password with the on-screen keyboard
+and connect; waiting backups are sent right after connecting. Grey icon = not connected, which is
+normal in the shop. **Infos techniques** (closed by default) shows the Pi's IP address.
+Only the kiosk screen itself can change the Wi-Fi (`wifi.php` refuses other devices); the work is
+done by `/usr/local/bin/bioplanet-wifi` through a sudo rule limited to that one program.
+
 ## Power icon (header, kiosk only)
 | Icon | Meaning |
 |---|---|
