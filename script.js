@@ -142,16 +142,16 @@ $(document).ready(function () {
       loading: "Chargement des produits...",
       loadError:
         "Erreur de chargement des produits. Verifiez le fichier data.json.",
-      noResults: "Aucun produit trouve.",
-      noResultsHelp: "Essayez une autre recherche ou categorie.",
-      productCardLabel: "Ouvrir les details pour",
+      noResults: "Aucun produit trouvé.",
+      noResultsHelp: "Essayez une autre recherche ou catégorie.",
+      productCardLabel: "Ouvrir les détails pour",
       missingTitle: "Produit manquant ?",
       missingHelp: "Laissez une note et nous l'ajouterons rapidement.",
       missingProductLabel: "Nom du produit",
-      missingDetailsLabel: "Details (optionnel)",
+      missingDetailsLabel: "Détails (optionnel)",
       missingSubmit: "Envoyer la note",
-      missingSuccess: "Merci. Votre note a ete enregistree.",
-      missingError: "Impossible d'enregistrer la note. Reessayez.",
+      missingSuccess: "Merci. Votre note a été enregistrée.",
+      missingError: "Impossible d'enregistrer la note. Réessayez.",
       missingRequired: "Veuillez saisir un nom de produit.",
       openKeyboard: "Ouvrir le clavier",
       keyboardNoTouch:
@@ -641,6 +641,7 @@ $(document).ready(function () {
       rowNumber: "Row Number",
       chooseRow: "Enter number",
       productName: "Product Name",
+      noteDetails: "Details",
       productNamePlaceholder: "e.g. Organic Milk",
       productId: "Product ID",
       productIdPlaceholder: "e.g. 123456",
@@ -779,6 +780,7 @@ $(document).ready(function () {
       rowNumber: "Numéro de rangée",
       chooseRow: "Saisir le numéro",
       productName: "Nom du produit",
+      noteDetails: "Détails",
       productNamePlaceholder: "ex. Lait bio",
       productId: "ID produit",
       productIdPlaceholder: "ex. 123456",
@@ -918,6 +920,7 @@ $(document).ready(function () {
       rowNumber: "Rijnummer",
       chooseRow: "Nummer invoeren",
       productName: "Productnaam",
+      noteDetails: "Details",
       productNamePlaceholder: "bijv. Biologische melk",
       productId: "Product-ID",
       productIdPlaceholder: "bijv. 123456",
@@ -1968,7 +1971,7 @@ $(document).ready(function () {
             [...layouts[keyboardLanguage][0]],
             [...layouts[keyboardLanguage][1]],
             ["shift", ...layouts[keyboardLanguage][2], "⌫"],
-            ["-", "_", "@", "é", "à", "è", "ç", "ù", "space"],
+            ["-", "_", "@", ".", ",", "'", "é", "à", "è", "ç", "ù", "space"],
           ];
 
     keyboardLanguageButton.hidden = keyboardType === "numeric";
@@ -2032,7 +2035,10 @@ $(document).ready(function () {
     keyboardTitle.dataset.fieldId = input.id;
     input.inputMode = "none";
     const fieldKey =
-      input.id === "searchInput" ? "searchField" : input.id === "expiryProductName" ? "productName" : input.id === "expiryRowEntry" ? "rowNumber" : "productId";
+      input.id === "searchInput" ? "searchField"
+        : input.id === "expiryProductName" || input.id === "missingProductName" ? "productName"
+        : input.id === "missingProductDetails" ? "noteDetails"
+        : input.id === "expiryRowEntry" ? "rowNumber" : "productId";
     keyboardTitle.textContent = translate("keyboardTitle", translate(fieldKey));
     isShifted = false;
     updateKeyboardPreview();
@@ -2129,6 +2135,15 @@ $(document).ready(function () {
       if (keyboardOverlay.hidden) openKeyboard(searchField, searchField);
     });
     searchKeyboardButton?.addEventListener("click", () => openKeyboard(searchField, searchField));
+  }
+
+  // "Missing product" note: same on-screen keyboard (the kiosk has no system keyboard)
+  for (const id of ["missingProductName", "missingProductDetails"]) {
+    const field = document.getElementById(id);
+    if (!field) continue;
+    field.addEventListener("click", () => {
+      if (keyboardOverlay.hidden) openKeyboard(field, field);
+    });
   }
 
   // Kiosk display controls (rotate + scale). Only shown when the app runs inside

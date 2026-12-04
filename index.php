@@ -111,10 +111,10 @@
                     <p id="missingNoteHelp">Laissez une note et nous l'ajouterons rapidement.</p>
                     <form id="missingNoteForm" class="missing-note-form">
                         <label for="missingProductName" id="missingProductLabel">Nom du produit</label>
-                        <input type="text" id="missingProductName" name="product" maxlength="120" required>
+                        <input type="text" id="missingProductName" name="product" maxlength="120" required inputmode="none" data-keyboard="text" autocomplete="off">
 
-                        <label for="missingProductDetails" id="missingDetailsLabel">Details (optionnel)</label>
-                        <textarea id="missingProductDetails" name="details" rows="3" maxlength="500"></textarea>
+                        <label for="missingProductDetails" id="missingDetailsLabel">Détails (optionnel)</label>
+                        <textarea id="missingProductDetails" name="details" rows="3" maxlength="500" inputmode="none" data-keyboard="text"></textarea>
 
                         <button type="submit" id="submitMissingNote" class="note-btn">Envoyer la note</button>
                         <span id="missingNoteStatus" class="note-status" aria-live="polite"></span>
