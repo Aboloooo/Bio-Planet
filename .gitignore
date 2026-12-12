@@ -1,2 +1,6 @@
 /storage/*
 !/storage/.htaccess
+
+# Small photo copies, made on the Pi by bioplanet-thumbs
+products/thumbs/
+products/medium/

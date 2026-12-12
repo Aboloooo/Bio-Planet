@@ -1195,7 +1195,7 @@
 @layer components {
   /* ---------- Base ---------- */
   body { background: var(--bg-canvas); color: var(--text-primary); padding: 0; font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
-  .container { max-width: none; margin: 0; padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; min-height: 100vh; }
+  .container { width: 100%; max-width: none; margin: 0; padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; min-height: 100vh; }
   :focus-visible { outline: 3px solid var(--blue-600); outline-offset: 2px; }
   button { font-family: var(--font-body); }
   .icon-mask::before, [class*="btn-icon-"]::before { content: ""; width: 20px; height: 20px; flex: none; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
@@ -1212,7 +1212,7 @@
   .shop-subtitle { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-secondary); margin: 0; opacity: 1; }
   /* App switcher: full-width bar between header and content (owner request: more noticeable) */
   .app-switcher { display: flex; gap: 6px; margin: 20px 32px 0; padding: 6px; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-xl); box-shadow: var(--shadow-raised); width: auto;
-    position: sticky; top: var(--header-h, 76px); z-index: 45;
+    position: sticky; top: calc(var(--header-h, 76px) + var(--banner-h, 0px)); z-index: 45;
     transition: margin 240ms ease, padding 240ms ease, border-radius 240ms ease, box-shadow 240ms ease; }
   /* Scrolled: sticks right under the header and spreads to full width (more padding, square edges).
      Back at the top: returns to the floating bar. */
@@ -1242,7 +1242,7 @@
   .search-container::before { content: ""; width: 26px; height: 26px; flex: none; background: var(--blue-700); -webkit-mask: var(--i-search) center / contain no-repeat; mask: var(--i-search) center / contain no-repeat; }
   /* Search bar hides on scroll down, returns on scroll up (owner request).
      Leaving: 320ms ease-in, upward. Coming back: 200ms ease-out, a bit faster. */
-  .search-container { position: sticky; top: calc(var(--header-h, 76px) + var(--switcher-h, 70px) + 10px); z-index: 40; transition: transform 200ms ease-out, opacity 200ms ease-out; will-change: transform; }
+  .search-container { position: sticky; top: calc(var(--header-h, 76px) + var(--banner-h, 0px) + var(--switcher-h, 70px) + 10px); z-index: 40; transition: transform 200ms ease-out, opacity 200ms ease-out; will-change: transform; }
   .search-container.is-hidden { transform: translateY(calc(-100% - var(--header-h, 76px) - var(--switcher-h, 70px) - 20px)); opacity: 0; pointer-events: none; transition: transform 320ms ease-in, opacity 320ms ease-in; }
   .search-container:focus-within { border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(0, 108, 180, 0.18); }
   #searchInput { flex: 1; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; box-shadow: none; font-family: var(--font-body); font-size: 18px; font-weight: 500; color: var(--text-primary); }
@@ -1295,7 +1295,8 @@
   .modal-content { animation: rdFade 0.18s ease-out !important; }
   @keyframes rdFade { from { opacity: 0; } }
   .modal { background: rgba(18, 35, 61, 0.55); backdrop-filter: none; }
-  .modal-content { position: fixed; inset: 0; width: min(808px, calc(100vw - 32px)); height: fit-content; max-height: calc(100vh - 48px); overflow: auto; max-width: none; margin: auto; transform: none; padding: 24px 32px 24px 24px; background: var(--bg-surface); border: 0; border-radius: var(--radius-xl); box-shadow: var(--shadow-overlay); animation: rdDialogIn 0.18s ease-out; }
+  .modal-content { position: fixed; inset: 0; width: min(808px, calc(100vw - 32px)); height: fit-content; max-height: calc(100vh - 48px); overflow: auto; max-width: none; margin: auto; transform: none; padding: 24px 32px 24px 24px; background: var(--bg-surface); border: 0; border-radius: var(--radius-xl); box-shadow: var(--shadow-overlay); animation: bpScaleIn 0.18s ease-out; }
+@keyframes bpScaleIn { from { opacity: 0; transform: translateY(12px); } }
   @keyframes rdDialogIn { from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); } }
   .modal-body { display: grid; grid-template-columns: 340px 1fr; gap: 32px; align-items: stretch; padding: 0; }
   #modalImage { contain: size; width: 100%; height: 100%; min-height: 340px; max-height: none; object-fit: cover; border-radius: var(--radius-lg); background: var(--bg-subtle); margin: 0; }
@@ -1493,3 +1494,146 @@
     .expiry-table thead { display: none; }
   }
 }
+
+/* ── Kiosk display controls: rotate + scale (shown only inside kiosk.html) ── */
+.shop-header .display-controls { display: flex; gap: 6px; margin-left: auto; }
+.shop-header .display-controls[hidden] { display: none; }
+.shop-header .display-controls:not([hidden]) + .language-selector { margin-left: 0; }
+.display-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--blue-100); border-radius: var(--radius-md); background: var(--blue-50); color: var(--blue-700); box-shadow: none; cursor: pointer; }
+.display-btn:active { background: var(--blue-100); }
+.display-btn:focus-visible, .scale-step:focus-visible, .scale-close:focus-visible { outline: 3px solid var(--blue-600); outline-offset: 2px; }
+
+.scale-overlay { background: rgba(18, 35, 61, 0.55); }
+.scale-dialog { width: min(380px, 100%); display: flex; flex-direction: column; gap: 20px; padding: 24px; background: var(--bg-surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-overlay); animation: bpScaleIn 0.18s ease-out; }
+@keyframes bpScaleIn { from { opacity: 0; transform: translateY(12px); } }
+.scale-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.scale-dialog-head h2 { margin: 0; font-family: var(--font-heading); font-size: 20px; line-height: 28px; font-weight: 700; color: var(--text-primary); }
+.scale-close { width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-md); background: var(--bg-subtle); color: var(--text-primary); font-size: 26px; line-height: 1; box-shadow: none; cursor: pointer; }
+.scale-stepper { display: grid; grid-template-columns: 64px 1fr 64px; gap: 12px; align-items: stretch; }
+.scale-step { height: 64px; padding: 0; border: 1px solid var(--blue-100); border-radius: var(--radius-lg); background: var(--blue-50); color: var(--blue-700); font-family: var(--font-heading); font-size: 30px; font-weight: 800; box-shadow: none; cursor: pointer; }
+.scale-step:active { background: var(--blue-100); }
+.scale-step:disabled { opacity: .4; pointer-events: none; }
+.scale-value { display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--border-strong); border-radius: var(--radius-lg); font-family: var(--font-heading); font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.scale-reset { width: 100%; justify-content: center; }
+
+/* Kiosk: no mouse pointer, ever */
+html.kiosk-no-pointer, html.kiosk-no-pointer * { cursor: none !important; }
+
+/* Power indicator (kiosk header) */
+.power-btn { width: auto; min-width: var(--tap); gap: 4px; padding: 0 10px; color: var(--blue-700); }
+.power-btn .power-text { font-family: var(--font-body); font-size: 14px; line-height: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.power-btn.power--charging { background: var(--success-bg); border-color: transparent; color: var(--success); }
+.power-btn.power--low { background: var(--danger-bg); border-color: transparent; color: var(--danger); }
+.power-btn.power--warn { background: var(--warning-bg); border-color: transparent; color: var(--warning); }
+
+/* Language: one toggle + dropdown menu */
+.shop-header .language-selector.lang-dropdown { position: relative; display: block; padding: 0; border: 0; background: transparent; }
+.lang-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 12px 0 14px; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--blue-700); font-family: var(--font-body); font-size: 16px; font-weight: 700; box-shadow: none; cursor: pointer; }
+.lang-toggle:active { background: var(--bg-subtle); }
+.lang-toggle:focus-visible { outline: 3px solid var(--blue-600); outline-offset: 2px; }
+.lang-toggle .lang-chevron { transition: transform 150ms ease-out; }
+.lang-toggle[aria-expanded="true"] .lang-chevron { transform: rotate(180deg); }
+.lang-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 120; display: flex; flex-direction: column; gap: 4px; min-width: 200px; padding: 6px; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-overlay); animation: bpScaleIn 0.15s ease-out; }
+.lang-menu[hidden] { display: none; }
+.lang-menu .lang-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--tap); padding: 0 14px; border-radius: var(--radius-md); text-align: left; font-size: 16px; color: var(--text-primary); }
+.lang-menu .lang-btn .lang-code { min-width: 28px; font-weight: 800; color: var(--blue-700); }
+.lang-menu .lang-btn .lang-name { font-weight: 600; }
+.lang-menu .lang-btn:active { background: var(--bg-subtle); }
+.lang-menu .lang-btn.active { background: var(--blue-700); color: var(--text-on-brand); }
+.lang-menu .lang-btn.active .lang-code { color: var(--text-on-brand); }
+
+/* Mains power: light green button, green plug, round green badge with a white bolt */
+.power-btn.power--mains { position: relative; width: var(--tap); padding: 0; background: var(--success-bg); border-color: transparent; color: var(--success); overflow: visible; }
+.power-badge { position: absolute; top: -6px; right: -6px; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--success); color: #fff; border: 2px solid var(--bg-surface); box-sizing: border-box; }
+.power--just-plugged .power-badge { animation: bpBadgePop 320ms ease-out both; }
+.power--fade-in > * { animation: bpPowerFade 220ms ease-out both; }
+@keyframes bpBadgePop { 0% { transform: scale(0); } 70% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes bpPowerFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── Wi-Fi (kiosk header + panel) ── */
+.wifi-btn.wifi--off { background: var(--neutral-bg); border-color: transparent; color: var(--text-secondary); }
+.wifi-spin { animation: bpSpin 0.9s linear infinite; }
+@keyframes bpSpin { to { transform: rotate(360deg); } }
+.wifi-overlay { background: rgba(18, 35, 61, 0.55); }
+.wifi-dialog { width: min(600px, 100%); max-height: calc(100% - 32px); overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 24px; background: var(--bg-surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-overlay); animation: bpScaleIn 0.18s ease-out; }
+.wifi-dialog[hidden] { display: none; }
+.wifi-dialog--password { width: min(640px, 100%); }
+.wifi-title { display: flex; align-items: center; gap: 12px; }
+.wifi-title h2 { flex: 1; display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--font-heading); font-size: 22px; line-height: 28px; font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; }
+.wifi-close { flex: none; width: var(--tap); height: var(--tap); padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: var(--radius-md); background: var(--bg-subtle); color: var(--text-primary); box-shadow: none; cursor: pointer; }
+.wifi-current { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--success-bg); color: var(--success); }
+.wifi-current--off { background: var(--bg-subtle); color: var(--text-secondary); }
+.wifi-current > svg { flex: none; }
+.wifi-current-text { flex: 1; min-width: 0; }
+.wifi-current-name { font-size: 18px; line-height: 24px; font-weight: 800; color: var(--text-primary); overflow-wrap: anywhere; }
+.wifi-current-sub { font-size: 14px; line-height: 20px; font-weight: 600; }
+.wifi-list-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wifi-caps { font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-secondary); }
+.wifi-refresh { min-height: var(--tap); }
+.wifi-list { display: flex; flex-direction: column; gap: 6px; }
+.wifi-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--bg-subtle); color: var(--text-primary); font-family: var(--font-body); font-size: 16px; font-weight: 700; text-align: left; box-shadow: none; cursor: pointer; }
+.wifi-row:active { background: var(--blue-100); }
+.wifi-row:disabled { opacity: .4; pointer-events: none; }
+.wifi-row-signal { flex: none; color: var(--blue-700); }
+.wifi-row-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.wifi-row-saved { font-size: 12px; font-weight: 700; color: var(--success); background: var(--success-bg); border-radius: var(--radius-sm); padding: 2px 8px; }
+.wifi-row-meta { flex: none; color: var(--text-secondary); }
+.wifi-empty { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 0 14px; border-radius: 14px; background: var(--bg-subtle); color: var(--text-secondary); font-size: 14px; font-weight: 600; text-align: center; }
+.wifi-tech { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--tap); padding: 14px 6px 0; border: 0; border-top: 1px solid var(--border-default); border-radius: 0; background: transparent; color: var(--text-secondary); font-family: var(--font-body); font-size: 14px; font-weight: 600; text-align: left; box-shadow: none; cursor: pointer; }
+.wifi-tech span { flex: 1; }
+.wifi-tech.is-open { color: var(--text-primary); font-weight: 800; }
+.wifi-ip { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 8px 18px; margin: 0; padding: 14px 18px; border: 1px solid var(--blue-100); border-radius: var(--radius-lg); background: var(--blue-50); }
+.wifi-ip dt { font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-secondary); }
+.wifi-ip dd { margin: 0; font-size: 16px; font-weight: 700; color: var(--text-primary); }
+.wifi-ip .wifi-ip-big { font-family: var(--font-heading); font-size: 34px; line-height: 40px; font-weight: 800; color: var(--blue-700); font-variant-numeric: tabular-nums; }
+.wifi-hint { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--blue-50); color: var(--blue-700); font-size: 14px; line-height: 20px; font-weight: 600; }
+.wifi-hint svg { flex: none; margin-top: 1px; }
+.wifi-field label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+.wifi-input { display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 6px 0 16px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.wifi-input.has-error { border-color: var(--danger); }
+.wifi-password-input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font-family: var(--font-body); font-size: 22px; font-weight: 700; letter-spacing: 2px; color: var(--text-primary); }
+.wifi-eye { flex: none; width: var(--tap); height: var(--tap); padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: var(--radius-md); background: var(--blue-50); color: var(--blue-700); box-shadow: none; cursor: pointer; }
+.wifi-eye[aria-pressed="true"] { background: var(--blue-100); }
+.wifi-error { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--danger); font-size: 14px; font-weight: 700; }
+.wifi-keyboard { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--radius-lg); background: var(--bg-subtle); }
+.wifi-key-row { display: flex; justify-content: center; gap: 6px; }
+.wifi-key { flex: 0 1 44px; min-width: 0; height: var(--tap); padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-default); border-radius: 10px; background: var(--bg-surface); color: var(--text-primary); font-family: var(--font-body); font-size: 17px; font-weight: 700; box-shadow: none; cursor: pointer; }
+.wifi-key:active { background: var(--blue-100); }
+.wifi-key--wide { flex: 0 1 96px; font-size: 14px; }
+.wifi-key--space { flex: 0 1 250px; font-size: 14px; }
+.wifi-key.is-on { background: var(--blue-700); border-color: var(--blue-700); color: var(--text-on-brand); }
+.wifi-key.is-blank { visibility: hidden; }
+.wifi-actions { display: flex; justify-content: flex-end; gap: 12px; }
+.wifi-close:focus-visible, .wifi-row:focus-visible, .wifi-tech:focus-visible, .wifi-eye:focus-visible, .wifi-key:focus-visible { outline: 3px solid var(--blue-600); outline-offset: 2px; }
+.btn--ghost { background: transparent; color: var(--blue-700); box-shadow: none; }
+.btn--ghost:active { background: var(--bg-subtle); }
+.btn:disabled { opacity: .4; pointer-events: none; }
+
+/* Search and categories hide cards instead of rebuilding them */
+.product-card[hidden], .no-results[hidden] { display: none !important; }
+
+/* A hidden header button must really disappear (display-btn sets its own display) */
+.display-btn[hidden] { display: none !important; }
+
+/* ── Wi-Fi reminder banner + backup progress ── */
+.wifi-btn.wifi--on { background: var(--warning-bg); border-color: transparent; color: var(--warning); }
+.wifi-banner { position: sticky; top: var(--header-h, 76px); z-index: 46; margin: 12px 32px 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 12px 18px; border-radius: var(--radius-lg); }
+.wifi-banner[hidden] { display: none; }
+.wifi-banner--warn { background: var(--warning-bg); color: var(--warning); }
+.wifi-banner--info { background: var(--blue-50); color: var(--blue-700); }
+.wifi-banner--ok { background: var(--success-bg); color: var(--success); }
+.wifi-banner--error { background: var(--danger-bg); color: var(--danger); }
+.wifi-banner-row { display: flex; align-items: center; gap: 14px; }
+.wifi-banner-row > svg { flex: none; }
+.wifi-banner-text { flex: 1; min-width: 0; }
+.wifi-banner-title { font-size: 16px; line-height: 22px; font-weight: 800; color: var(--text-primary); overflow-wrap: anywhere; }
+.wifi-banner-msg { font-size: 14px; line-height: 20px; font-weight: 600; }
+.wifi-banner--info .wifi-banner-msg { color: var(--text-secondary); }
+.wifi-banner-percent { font-family: var(--font-heading); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--blue-700); }
+.wifi-banner-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.wifi-banner-track { position: relative; height: 8px; border-radius: 4px; background: var(--blue-100); overflow: hidden; }
+.wifi-banner-fill { position: relative; height: 100%; width: 0; border-radius: 4px; background: var(--blue-700); transition: width 600ms ease-out; overflow: hidden; }
+.wifi-banner-fill::after { content: ""; position: absolute; inset: 0; width: 120px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0)); animation: bpShine 1.2s linear infinite; }
+@keyframes bpShine { from { transform: translateX(-120px); } to { transform: translateX(1200px); } }
+@media (prefers-reduced-motion: reduce) { .wifi-banner-fill::after { animation: none; display: none; } }
+@media (max-width: 767px) { .wifi-banner { margin: 12px 16px 0; } .wifi-banner-row { flex-wrap: wrap; } }

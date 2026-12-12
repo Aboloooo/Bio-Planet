@@ -6,11 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Find Bio-Planet product IDs by searching products and categories.">
     <title>Bio-Planet · Outils magasin</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Fonts and jQuery are stored with the app: the kiosk works without internet -->
+    <link rel="stylesheet" href="fonts/fonts.css?v=<?= @filemtime(__DIR__ . '/fonts/fonts.css') ?>">
+    <link rel="stylesheet" href="style.css?v=<?= @filemtime(__DIR__ . '/style.css') ?>">
+    <script src="vendor/jquery-3.6.0.min.js"></script>
 </head>
 
 <body>
@@ -24,10 +23,27 @@
                     <div id="shopSubtitle" class="shop-subtitle">Product ID Finder</div>
                 </div>
             </div>
-            <div class="language-selector" aria-label="Language">
-                <button class="lang-btn" data-lang="en">EN</button>
-                <button class="lang-btn active" data-lang="fr">FR</button>
-                <button class="lang-btn" data-lang="nl">NL</button>
+            <div id="displayControls" class="display-controls" hidden>
+                <button id="powerStatus" class="display-btn power-btn" type="button" aria-label="Alimentation" hidden></button>
+                <button id="wifiStatus" class="display-btn wifi-btn" type="button" aria-label="Wi-Fi" aria-haspopup="dialog" hidden></button>
+                <button id="rotateScreenBtn" class="display-btn" type="button" aria-label="Retourner l'écran" title="Retourner l'écran">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path></svg>
+                </button>
+                <button id="scaleScreenBtn" class="display-btn" type="button" aria-label="Taille de l'affichage" title="Taille de l'affichage" aria-haspopup="dialog" aria-controls="scaleOverlay">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 9 6l5 12"></path><path d="M5.7 14h6.6"></path><path d="M15 18l3-7.5 3 7.5"></path><path d="M15.9 16h4.2"></path></svg>
+                </button>
+            </div>
+            <div class="language-selector lang-dropdown">
+                <button id="langToggle" class="lang-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="Langue : Français">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    <span id="langCurrent">FR</span>
+                    <svg class="lang-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+                <div id="langMenu" class="lang-menu" role="menu" aria-label="Langue" hidden>
+                    <button class="lang-btn active" data-lang="fr" type="button" role="menuitemradio" aria-checked="true"><span class="lang-code">FR</span><span class="lang-name">Français</span></button>
+                    <button class="lang-btn" data-lang="nl" type="button" role="menuitemradio" aria-checked="false"><span class="lang-code">NL</span><span class="lang-name">Nederlands</span></button>
+                    <button class="lang-btn" data-lang="en" type="button" role="menuitemradio" aria-checked="false"><span class="lang-code">EN</span><span class="lang-name">English</span></button>
+                </div>
             </div>
             <div class="last-update">
                 <span id="currentDate"></span><br>
@@ -36,6 +52,9 @@
         </div>
 
 
+
+        <!-- Wi-Fi reminder + backup progress (kiosk only, shown while connected) -->
+        <div id="wifiBanner" class="wifi-banner" role="status" aria-live="polite" hidden></div>
 
         <nav class="app-switcher" role="tablist" aria-label="Choose app">
             <button id="finderTab" class="app-tab active" type="button" role="tab" aria-selected="true" aria-controls="finderPanel">
@@ -51,7 +70,7 @@
                 <!-- Search Bar -->
                 <div class="search-container">
                     <label for="searchInput" class="sr-only">Search products</label>
-                    <input type="text" id="searchInput" placeholder="Search by product name or ID..." autocomplete="off" inputmode="search" enterkeyhint="search">
+                    <input type="text" id="searchInput" placeholder="Search by product name or ID..." autocomplete="off" inputmode="none" data-keyboard="text" maxlength="80" enterkeyhint="search">
                     <button id="openKeyboardBtn" class="keyboard-btn" aria-label="Open keyboard" title="Open keyboard">
                         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
                             <rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"></rect>
@@ -95,10 +114,10 @@
                     <p id="missingNoteHelp">Laissez une note et nous l'ajouterons rapidement.</p>
                     <form id="missingNoteForm" class="missing-note-form">
                         <label for="missingProductName" id="missingProductLabel">Nom du produit</label>
-                        <input type="text" id="missingProductName" name="product" maxlength="120" required>
+                        <input type="text" id="missingProductName" name="product" maxlength="120" required inputmode="none" data-keyboard="text" autocomplete="off">
 
-                        <label for="missingProductDetails" id="missingDetailsLabel">Details (optionnel)</label>
-                        <textarea id="missingProductDetails" name="details" rows="3" maxlength="500"></textarea>
+                        <label for="missingProductDetails" id="missingDetailsLabel">Détails (optionnel)</label>
+                        <textarea id="missingProductDetails" name="details" rows="3" maxlength="500" inputmode="none" data-keyboard="text"></textarea>
 
                         <button type="submit" id="submitMissingNote" class="note-btn">Envoyer la note</button>
                         <span id="missingNoteStatus" class="note-status" aria-live="polite"></span>
@@ -272,8 +291,7 @@
                         </div>
                         <p class="modal-hint" id="modalHint">Saisissez cet ID sur la balance ou à la caisse.</p>
                         <div class="modal-actions">
-                            <button id="copyIdBtn" class="btn btn--primary btn-icon-copy" type="button">Copier l'ID</button>
-                            <button id="addToTrackerBtn" class="btn btn--secondary btn-icon-calendar" type="button">Ajouter au suivi des dates</button>
+                            <button id="addToTrackerBtn" class="btn btn--primary btn-icon-calendar" type="button">Ajouter au suivi des dates</button>
                         </div>
                     </div>
                 </div>
@@ -281,9 +299,24 @@
         </div>
     </div>
 
+    <div id="scaleOverlay" class="touch-overlay scale-overlay" hidden>
+        <section class="scale-dialog" role="dialog" aria-modal="true" aria-labelledby="scaleTitle">
+            <div class="scale-dialog-head">
+                <h2 id="scaleTitle">Taille de l'affichage</h2>
+                <button id="scaleClose" class="scale-close" type="button" aria-label="Fermer">&times;</button>
+            </div>
+            <div class="scale-stepper">
+                <button id="scaleDown" class="scale-step" type="button" aria-label="Plus petit">&minus;</button>
+                <output id="scaleValue" class="scale-value" aria-live="polite">100 %</output>
+                <button id="scaleUp" class="scale-step" type="button" aria-label="Plus grand">+</button>
+            </div>
+            <button id="scaleReset" class="btn btn--secondary scale-reset" type="button">Taille normale (100 %)</button>
+        </section>
+    </div>
+
     <div id="toast" class="toast" role="status" aria-live="polite" hidden><span class="toast-check" aria-hidden="true"></span><span id="toastMessage"></span><button id="toastAction" class="toast-action" type="button" hidden></button></div>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=<?= @filemtime(__DIR__ . '/script.js') ?>"></script>
 </body>
 
 </html>

@@ -1,0 +1,11 @@
+[Unit]
+Description=Bio-Planet backup every night at midnight
+
+[Timer]
+OnCalendar=*-*-* 00:00:00
+# If the Pi was off at midnight, run once shortly after it boots
+Persistent=true
+RandomizedDelaySec=0
+
+[Install]
+WantedBy=timers.target
